@@ -8,7 +8,7 @@
 
 This project was born from the real friction of taking over and reading **AI-authored commits and codebases**:
 
-1. **Smaller vocabulary than AI** — AI casually coins dense, domain-packed compound identifiers (like `BM_DoubleBufferQueueBatchWriteRead`) and terse English commit messages that literal dictionary lookup fails to clarify.
+1. **Smaller vocabulary than AI** — AI casually coins dense, domain-packed compound identifiers and terse English commit messages that literal dictionary lookup fails to clarify.
 2. **Narrower breadth of trivia than AI** — AI drops in unfamiliar concurrency primitives, memory orderings, macro patterns, and library idioms without stopping to build your context.
 3. **Your coworker is now an AI** — You can't tap the original author on the shoulder and ask *"what were you thinking here?"* **Vibe coding trades legibility for speed**, and quietly becomes the root of confusion when it's time to truly understand, debug, and reorganize the code.
 
