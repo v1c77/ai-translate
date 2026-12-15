@@ -1,7 +1,7 @@
 {
   "name": "ai-translate",
   "displayName": "AI Translate",
-  "description": "Not just English-to-Chinese — context-aware AI translation & code comprehension in your IDE. Unpack dense names, explain symbols & Git commits with full code context, and warm up fast.",
+  "description": "Context-aware AI code translation in your IDE — unpack dense names, symbols & commits to warm up fast.",
   "version": "0.1.0",
   "publisher": "v1c77",
   "license": "WTFPL",
