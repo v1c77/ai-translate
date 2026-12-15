@@ -15,6 +15,7 @@ export interface CodeContext {
   languageId?: string;
   fileName?: string;
   surroundingCode?: string;
+  definitionCode?: string;
 }
 
 export interface TranslateRequest {
@@ -146,7 +147,12 @@ export function buildSystemPrompt(
     case 'terminal':
       return 'You are a precise technical translator for CLI and terminal output. Translate error messages and logs clearly while keeping file paths, flags, commands, and stack symbols intact. Return ONLY the translated result.';
     case 'symbol':
-      return 'You are a concise code reading assistant. Based on the target symbol/signature and any surrounding source code context provided, explain its role and behavior in 1 to 2 clear sentences in the target language. Keep exact identifier and type names in inline backticks. Return ONLY the concise explanation without preamble.';
+      return (
+        'You are a concise code reading assistant. Given a target code identifier/signature and any surrounding or definition code context, respond in the target language with:\n' +
+        '1. **Name meaning**: concisely translate and unpack the identifier name itself (breaking down compound camelCase/snake_case words and abbreviations like BM, RPC, etc.).\n' +
+        '2. **Technical role**: in 1 to 2 clear sentences, explain what it technically represents or does based on its signature, definition, and surrounding code.\n' +
+        'Keep exact identifier and type names in inline backticks. Be direct and concise with no preamble.'
+      );
     case 'gitCommit':
       return 'You are a precise software engineering translator. Translate the given Git commit message clearly while keeping ticket IDs (e.g. PROJ-1234), component/API/RPC names, code identifiers, and list numbering intact. Return ONLY the translated commit message without extra explanation.';
     case 'hover':
@@ -173,6 +179,10 @@ export function buildUserPrompt(req: TranslateRequest): string {
   if (ctx?.surroundingCode) {
     const langTag = ctx.languageId ?? '';
     ctxLines.push(`Surrounding code context (for reference only, do NOT translate this block):\n\`\`\`${langTag}\n${ctx.surroundingCode}\n\`\`\``);
+  }
+  if (ctx?.definitionCode) {
+    const langTag = ctx.languageId ?? '';
+    ctxLines.push(`Symbol definition context (for reference only):\n\`\`\`${langTag}\n${ctx.definitionCode}\n\`\`\``);
   }
 
   const contextPrefix = ctxLines.length > 0 ? `${ctxLines.join('\n')}\n\n` : '';

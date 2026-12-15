@@ -1,5 +1,8 @@
 import * as vscode from 'vscode';
-import { extractCodeContext } from '../core/codeContext.js';
+import {
+  extractCodeContext,
+  extractDefinitionSnippet,
+} from '../core/codeContext.js';
 import {
   parseComments,
   type CommentSpan,
@@ -9,6 +12,7 @@ import {
   isHoverEnabledForDocument,
 } from '../core/config.js';
 import { gitCommitCache } from '../core/gitCommit.js';
+import { extractHoverParts } from '../core/hoverExtract.js';
 import type { TranslationService } from '../core/translator.js';
 
 export interface ReplaceHoverCommentArgs {
@@ -58,18 +62,7 @@ function findStringLiteralAtPosition(
   return null;
 }
 
-export interface ExtractedHoverContent {
-  prose: string;
-  signature: string;
-}
-
-/**
- * Separates LSP hover results into prose documentation (comments/descriptions)
- * and fenced code signatures (e.g. `func loadHostRouting(...) (*HostRouter, error)`),
- * so symbols with docs translate their docs AND symbols without docs still get a
- * concise translated overview of their signature!
- */
-export function extractHoverContent(hovers: vscode.Hover[]): ExtractedHoverContent {
+function collectHoverChunks(hovers: vscode.Hover[]): string[] {
   const chunks: string[] = [];
   for (const h of hovers) {
     for (const part of h.contents) {
@@ -80,28 +73,7 @@ export function extractHoverContent(hovers: vscode.Hover[]): ExtractedHoverConte
       }
     }
   }
-
-  const combined = chunks.join('\n').trim();
-  if (!combined) {
-    return { prose: '', signature: '' };
-  }
-
-  const codeBlocks: string[] = [];
-  const prose = combined
-    .replace(/```[^\n]*\n?([\s\S]*?)```/g, (_match, inner: string) => {
-      const cleaned = inner.trim();
-      if (cleaned) {
-        codeBlocks.push(cleaned);
-      }
-      return '';
-    })
-    // Strip markdown horizontal rules and excess blank lines
-    .replace(/^\s*---+\s*$/gm, '')
-    .replace(/\n{3,}/g, '\n\n')
-    .trim();
-
-  const signature = codeBlocks.join('\n').trim();
-  return { prose, signature };
+  return chunks;
 }
 
 export async function replaceHoverSelection(
@@ -375,14 +347,16 @@ export class AiTranslateHoverProvider implements vscode.HoverProvider {
           this.isFetchingLspHover = false;
         }
 
-        const { prose, signature } = extractHoverContent(otherHovers);
+        const { prose, signature, hasRealProse } = extractHoverParts(
+          collectHoverChunks(otherHovers),
+        );
         const codeContext = extractCodeContext(document, position, {
           linesBefore: 6,
           linesAfter: 16,
           maxChars: 1600,
         });
 
-        if (prose && prose.length >= 4 && prose.length <= 3000) {
+        if (hasRealProse && prose.length <= 3000) {
           matchedLsp = true;
           const translated = await this.translator.translate(prose, {
             to: toLang,
@@ -397,21 +371,29 @@ export class AiTranslateHoverProvider implements vscode.HoverProvider {
             );
             sections.push(md);
           }
-        } else if (signature && signature.length >= 6 && signature.length <= 2000) {
-          matchedLsp = true;
-          const translated = await this.translator.translate(signature, {
-            to: toLang,
-            context: 'symbol',
-            codeContext,
-            skipLanguageDetect: true,
-            signal: abortController.signal,
-          });
-          if (translated && translated.trim() !== signature.trim()) {
-            const md = new vscode.MarkdownString(
-              `**$(sparkle) AI Translate · Overview** \`${cfg.defaultEngine}\`\n\n${translated}`,
-              true,
-            );
-            sections.push(md);
+        } else {
+          // Combine metadata-only prose (e.g. clangd `variable BM_... / Type: int`) + signature
+          const symbolTarget = [prose, signature].filter(Boolean).join('\n').trim();
+          if (symbolTarget && symbolTarget.length >= 4 && symbolTarget.length <= 2000) {
+            matchedLsp = true;
+            const defSnippet = await extractDefinitionSnippet(document, position);
+            if (defSnippet) {
+              codeContext.definitionCode = defSnippet;
+            }
+            const translated = await this.translator.translate(symbolTarget, {
+              to: toLang,
+              context: 'symbol',
+              codeContext,
+              skipLanguageDetect: true,
+              signal: abortController.signal,
+            });
+            if (translated && translated.trim() !== symbolTarget.trim()) {
+              const md = new vscode.MarkdownString(
+                `**$(sparkle) AI Translate · Overview** \`${cfg.defaultEngine}\`\n\n${translated}`,
+                true,
+              );
+              sections.push(md);
+            }
           }
         }
       }

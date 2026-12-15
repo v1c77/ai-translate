@@ -69,14 +69,15 @@ export class TranslationService {
     }
 
     const provider = createProvider(engineName, cfg);
-    const ctxHash = opts.codeContext?.surroundingCode
-      ? createHash('sha1')
-          .update(
-            `${opts.codeContext.languageId ?? ''}|${opts.codeContext.fileName ?? ''}|${opts.codeContext.surroundingCode}`,
-          )
-          .digest('hex')
-          .slice(0, 10)
-      : '';
+    const ctxHash =
+      opts.codeContext?.surroundingCode || opts.codeContext?.definitionCode
+        ? createHash('sha1')
+            .update(
+              `${opts.codeContext.languageId ?? ''}|${opts.codeContext.fileName ?? ''}|${opts.codeContext.surroundingCode ?? ''}|${opts.codeContext.definitionCode ?? ''}`,
+            )
+            .digest('hex')
+            .slice(0, 10)
+        : '';
     const cacheKey = `${provider.configFingerprint}|${context}|${ctxHash}|${from}|${to}|${trimmed}`;
 
     if (cfg.cacheTime > 0) {

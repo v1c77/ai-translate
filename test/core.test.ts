@@ -4,6 +4,7 @@ import { BATCH_SENTINEL, translateGroupedWithFallback } from '../src/core/batche
 import { TranslationCache } from '../src/core/cache.ts';
 import { formatTranslatedComment, parseComments } from '../src/core/commentParser.ts';
 import { cleanCommitMessage, parseBlamePorcelain } from '../src/core/gitCommit.ts';
+import { extractHoverParts, isLspMetadataOnly } from '../src/core/hoverExtract.ts';
 import { detectLanguage, shouldSkipSameLanguage } from '../src/core/languageDetect.ts';
 import { splitMarkdownBlocks } from '../src/core/markdownBlocks.ts';
 import {
@@ -191,5 +192,37 @@ describe('Git Commit Parser', () => {
       parseBlamePorcelain('0000000000000000000000000000000000000000 1 1 1\nauthor Not Committed Yet'),
       null,
     );
+  });
+});
+
+describe('LSP Hover Metadata Extractor', () => {
+  it('treats clangd metadata-only hovers as symbol overview instead of doc prose', () => {
+    const clangdVar = [
+      '### variable `BM_DoubleBufferQueueBatchWriteRead`',
+      '---',
+      'Type: `int`',
+      '---',
+      '```cpp\npublic: int(BM_DoubleBufferQueueBatchWriteRead)\n```',
+    ];
+    const p1 = extractHoverParts(clangdVar);
+    assert.equal(p1.hasRealProse, false);
+    assert.ok(p1.signature.includes('BM_DoubleBufferQueueBatchWriteRead'));
+
+    const clangdMethod = [
+      '### instance-method `Run`',
+      '→ `void`',
+      '```cpp\n// In CounterClosure\npublic: void Run()\n```',
+    ];
+    const p2 = extractHoverParts(clangdMethod);
+    assert.equal(p2.hasRealProse, false);
+    assert.equal(isLspMetadataOnly(p2.prose), true);
+
+    const realDoc = [
+      '```go\nfunc Clean(path string) string\n```',
+      '---',
+      'Clean returns the shortest path name equivalent to path by purely lexical processing.',
+    ];
+    const p3 = extractHoverParts(realDoc);
+    assert.equal(p3.hasRealProse, true);
   });
 });
