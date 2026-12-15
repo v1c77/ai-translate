@@ -2,7 +2,7 @@
   "name": "ai-translate",
   "displayName": "AI Translate",
   "description": "Context-aware AI code translation in your IDE — unpack dense names, symbols & commits to warm up fast.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "v1c77",
   "license": "WTFPL",
   "repository": {
@@ -811,9 +811,9 @@
         },
         "aiTranslate.pronunciation.rate": {
           "type": "number",
-          "default": 1.0,
+          "default": 1,
           "minimum": 0.5,
-          "maximum": 2.0,
+          "maximum": 2,
           "description": "%config.pronunciation.rate%",
           "order": 87
         },

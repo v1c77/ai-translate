@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.1 - 2026-12-15
+
+- Unpack long compound/abbreviated identifiers and explain their technical role on metadata-only LSP hovers (e.g. `clangd`, `gopls`), automatically attaching symbol definition context via LSP.
+- Source-language-agnostic prompts and language detection defaults so same-language code/jargon explanation (e.g. `English → English`) works out of the box.
+- Added IPA phonetic transcription for words & identifiers plus cross-platform / Remote-SSH pronunciation (`Alt+P`, Hover speaker icon, and Live Stream panel).
+- Replaced Selection Hover's `Replace` button with one-click `Copy` across Hover popups.
+- Switched license to WTFPL v2 and updated README with project philosophy and real screenshots.
+
 ## 0.1.0 - 2026-12-15
 
 - Initial open-source release of **AI Translate** (zero login, zero subscription, BYOK).
