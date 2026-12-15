@@ -16,10 +16,10 @@ Hover over trailing inline Git blame annotations to see translated commit messag
 
 ![Hover Git Commit](./assets/screenshots/hover-git-commit.jpg)
 
-### Incremental LSP Documentation Translation
-Keeps the native LSP hover (`gopls`, `clangd`, `tsserver`, etc.) intact while appending AI-translated documentation:
+### Long Identifier Unpacking & Technical Explanation (C++ / clangd + Definition Context)
+When an LSP hover only exposes type metadata (e.g. `clangd`), AI Translate unpacks compound/abbreviated names and pulls surrounding & definition context to explain its technical role:
 
-![Hover LSP Doc](./assets/screenshots/hover-lsp-doc.png)
+![Hover Symbol Unpack](./assets/screenshots/hover-symbol-unpack.jpg)
 
 ## Features
 

@@ -16,10 +16,10 @@
 
 ![Hover Git Commit](./assets/screenshots/hover-git-commit.jpg)
 
-### 3. LSP 文档提示增量翻译（如 clangd / gopls）
-保留原始 LSP 文档悬浮窗，同时增量翻译方法/类型说明：
+### 3. 长标识符名称拆解与技术角色解读（C++ / clangd + 定义上下文）
+遇到 `clangd` 仅返回类型元信息的长命名符号时，自动拆解驼峰/缩写含义并结合定义与上下文说明其技术作用：
 
-![Hover LSP Doc](./assets/screenshots/hover-lsp-doc.png)
+![Hover Symbol Unpack](./assets/screenshots/hover-symbol-unpack.jpg)
 
 ## ✨ 核心特性
 
