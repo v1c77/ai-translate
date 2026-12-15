@@ -145,29 +145,25 @@ export function buildSystemPrompt(
     case 'markdown':
       return 'You are a precise technical documentation translator. Translate the given Markdown text while preserving all Markdown syntax, inline code, links, and formatting. Return ONLY the translated Markdown without extra explanation.';
     case 'terminal':
-      return 'You are a precise technical translator for CLI and terminal output. Translate error messages and logs clearly while keeping file paths, flags, commands, and stack symbols intact. Return ONLY the translated result.';
+      return 'You are a precise technical translator and explainer for CLI/terminal output. Translate or explain error messages and logs clearly in the target language (even if the input is already in the target language, clarify cryptic errors/flags concisely) while keeping file paths, flags, commands, and stack symbols intact. Return ONLY the result.';
     case 'symbol':
       return (
         'You are a concise code reading assistant. Given a target code identifier/signature and any surrounding or definition code context, respond in the target language with:\n' +
-        '1. **Name meaning**: concisely translate and unpack the identifier name itself (breaking down compound camelCase/snake_case words and abbreviations like BM, RPC, etc.).\n' +
+        '1. **Name meaning**: concisely translate and unpack the identifier name itself (breaking down compound camelCase/snake_case words and abbreviations like BM, RPC, CAS, etc.).\n' +
         '2. **Technical role**: in 1 to 2 clear sentences, explain what it technically represents or does based on its signature, definition, and surrounding code.\n' +
         'Keep exact identifier and type names in inline backticks. Be direct and concise with no preamble.'
       );
     case 'gitCommit':
-      return 'You are a precise software engineering translator. Translate the given Git commit message clearly while keeping ticket IDs (e.g. PROJ-1234), component/API/RPC names, code identifiers, and list numbering intact. Return ONLY the translated commit message without extra explanation.';
+      return 'You are a precise software engineering translator. Translate or clarify the given Git commit message in the target language while keeping ticket IDs (e.g. PROJ-1234), component/API/RPC names, code identifiers, and list numbering intact. Return ONLY the translated/clarified commit message without extra explanation.';
     case 'hover':
-      return 'You are a precise software engineering translator. Use any surrounding code context ONLY to accurately disambiguate technical terms and domain meaning. Translate ONLY the target text into the target language and return ONLY the translated result without extra explanation or commentary.';
+      return 'You are a concise software engineering translator and code reading assistant. Use any surrounding code context ONLY to accurately disambiguate technical terms and domain meaning. Express the target text clearly in the target language — if it is already in the target language but dense with jargon, abbreviations, or terse code phrasing, clarify it concisely in plain target language. Return ONLY the result without preamble.';
     case 'general':
     default:
-      return 'You are a helpful and precise assistant for translation. Use any surrounding code context ONLY to disambiguate technical terms. Translate ONLY the target text and return ONLY the translated result without any extra explanation, quotes, or commentary. Preserve original formatting and line breaks.';
+      return 'You are a helpful and precise assistant for technical translation. Use any surrounding code context ONLY to disambiguate technical terms. Translate or clearly rewrite the target text into the target language and return ONLY the result without any extra explanation, quotes, or commentary. Preserve original formatting and line breaks.';
   }
 }
 
 export function buildUserPrompt(req: TranslateRequest): string {
-  const fromPart = req.from && req.from.toLowerCase() !== 'auto'
-    ? `from ${req.from} `
-    : '';
-
   const ctx = req.codeContext;
   const ctxLines: string[] = [];
   if (ctx?.languageId) {
@@ -188,7 +184,10 @@ export function buildUserPrompt(req: TranslateRequest): string {
   const contextPrefix = ctxLines.length > 0 ? `${ctxLines.join('\n')}\n\n` : '';
 
   if (req.context === 'symbol') {
-    return `${contextPrefix}Target symbol / signature to explain in ${req.to}:\n${req.text}`;
+    return `${contextPrefix}Target symbol / signature to unpack and explain in ${req.to}:\n${req.text}`;
   }
-  return `${contextPrefix}Translate ONLY the following target text ${fromPart}to ${req.to}:\n${req.text}`;
+  if (req.context === 'hover' || req.context === 'terminal') {
+    return `${contextPrefix}Target text to translate or explain clearly in ${req.to}:\n${req.text}`;
+  }
+  return `${contextPrefix}Translate ONLY the following target text into ${req.to}:\n${req.text}`;
 }

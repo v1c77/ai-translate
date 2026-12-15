@@ -60,7 +60,7 @@
   "config.cacheTime": "Translation cache TTL in milliseconds (0 disables caching).",
   "config.optimize.concurrencyNum": "Maximum concurrent translation requests.",
   "config.optimize.requestGapDelay": "Delay between consecutive requests in milliseconds.",
-  "config.optimize.enableLanguageDetect": "Skip translation if detected source language already matches target language.",
+  "config.optimize.enableLanguageDetect": "Optional: skip translating plain prose (comments/Markdown/commits) if already in target language. Code symbols and jargon explanations are never skipped.",
   "config.optimize.languageDetectSize": "Number of leading characters used for language detection.",
   "config.optimize.translateBatchSize": "Maximum total characters per batched translation request (1 disables batching).",
   "config.namingConventions": "Preferred identifier naming styles per language ID and semantic kind."

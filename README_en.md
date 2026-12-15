@@ -12,7 +12,7 @@ This project was born from the real friction of taking over and reading **AI-aut
 2. **Narrower breadth of trivia than AI** — AI drops in unfamiliar concurrency primitives, memory orderings, macro patterns, and library idioms without stopping to build your context.
 3. **Your coworker is now an AI** — You can't tap the original author on the shoulder and ask *"what were you thinking here?"* **Vibe coding trades legibility for speed**, and quietly becomes the root of confusion when it's time to truly understand, debug, and reorganize the code.
 
-Rebuilding a mental model of code shouldn't rely on out-of-context word translation. **AI Translate** pairs your editor's surrounding code, LSP symbol definitions, and Git blame commits with AI — giving you **name unpacking, technical role, and commit intent on hover**, so warming up in an unfamiliar codebase feels effortless and the software stays **understandable and controllable**.
+Rebuilding a mental model of code shouldn't rely on out-of-context word translation or caring what the "source language" is. You only choose the language you want to think in — **even `English → English` makes complete sense**, turning dense abbreviations, compound names, symbol definitions, surrounding code, and terse commits into clear human explanations on hover so warming up feels effortless and the codebase stays **understandable and controllable**.
 
 ---
 

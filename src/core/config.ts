@@ -94,7 +94,7 @@ export function getConfig(): ExtensionConfig {
     optimize: {
       concurrencyNum: cfg.get<number>('optimize.concurrencyNum', 4),
       requestGapDelay: cfg.get<number>('optimize.requestGapDelay', 20),
-      enableLanguageDetect: cfg.get<boolean>('optimize.enableLanguageDetect', true),
+      enableLanguageDetect: cfg.get<boolean>('optimize.enableLanguageDetect', false),
       languageDetectSize: cfg.get<number>('optimize.languageDetectSize', 200),
       translateBatchSize: cfg.get<number>('optimize.translateBatchSize', 500),
     },

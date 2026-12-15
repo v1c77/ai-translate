@@ -755,7 +755,7 @@
         },
         "aiTranslate.optimize.enableLanguageDetect": {
           "type": "boolean",
-          "default": true,
+          "default": false,
           "description": "%config.optimize.enableLanguageDetect%",
           "order": 82
         },

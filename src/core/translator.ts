@@ -58,8 +58,14 @@ export class TranslationService {
     const to = opts.to ?? cfg.parentLanguage;
     const context = opts.context ?? 'general';
 
+    // Only allow same-language skip for pure prose contexts; code symbols,
+    // diagnostics, hover selections, and terminal outputs remain valuable even
+    // when source and target share the same language (e.g. English -> English).
+    const proseOnlyContext =
+      context === 'comment' || context === 'markdown' || context === 'gitCommit';
     if (
       !opts.skipLanguageDetect &&
+      proseOnlyContext &&
       cfg.optimize.enableLanguageDetect &&
       shouldSkipSameLanguage(trimmed, to, cfg.optimize.languageDetectSize)
     ) {
