@@ -21,7 +21,7 @@ Rebuilding a mental model of code shouldn't rely on out-of-context word translat
 ### 1. Context-Aware Function & Symbol Overview
 Hover over functions or symbols (even without doc comments) to get a concise translated overview informed by surrounding code context:
 
-![Hover Function Overview](./assets/screenshots/hover-function-overview.png)
+![Hover Function Overview](./assets/screenshots/hover-function-overview.jpg)
 
 ### 2. Incremental GitLens Commit Message Translation
 Hover over trailing inline Git blame annotations to understand commit intent right below GitLens, with a one-click **Stream View** link:

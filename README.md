@@ -21,7 +21,7 @@
 ### 1. 无注释函数 / 符号上下文概览
 悬停在 Go / C++ / TypeScript 等函数或符号上时，自动结合周边代码上下文生成精准概览，增量显示在原 LSP 签名旁：
 
-![Hover Function Overview](./assets/screenshots/hover-function-overview.png)
+![Hover Function Overview](./assets/screenshots/hover-function-overview.jpg)
 
 ### 2. GitLens 行尾 Commit 增量翻译
 接手陌生模块看 blame 时，悬停在行尾 GitLens 注解上即可在原 Commit 下方直接读懂变更意图，并支持点击 **Stream View** 流式查看：
