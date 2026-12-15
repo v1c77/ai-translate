@@ -1,0 +1,195 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import { BATCH_SENTINEL, translateGroupedWithFallback } from '../src/core/batcher.ts';
+import { TranslationCache } from '../src/core/cache.ts';
+import { formatTranslatedComment, parseComments } from '../src/core/commentParser.ts';
+import { cleanCommitMessage, parseBlamePorcelain } from '../src/core/gitCommit.ts';
+import { detectLanguage, shouldSkipSameLanguage } from '../src/core/languageDetect.ts';
+import { splitMarkdownBlocks } from '../src/core/markdownBlocks.ts';
+import {
+  detectSemanticKind,
+  generateNamingCandidates,
+  isAsciiIdentifierOrPhrase,
+} from '../src/core/naming.ts';
+import { RequestScheduler } from '../src/core/scheduler.ts';
+
+describe('Comment Parser', () => {
+  it('parses C-style comments and ignores URLs inside strings', () => {
+    const code = [
+      'const url = "https://example.com//not-a-comment";',
+      '// First line of comment',
+      '// Second line of comment',
+      '/* Single block */',
+      '/**\n * JSDoc summary\n * @param x value\n */',
+    ].join('\n');
+
+    const merged = parseComments(code, 'typescript', true);
+    assert.equal(merged.length, 3);
+    assert.equal(merged[0].content, 'First line of comment\nSecond line of comment');
+    assert.equal(merged[1].content, 'Single block');
+    assert.equal(merged[2].content, 'JSDoc summary\n@param x value');
+
+    const formatted = formatTranslatedComment(merged[0], '第一行注释\n第二行注释');
+    assert.equal(formatted, '// 第一行注释\n// 第二行注释');
+  });
+
+  it('parses Python # comments and docstrings while skipping shebang', () => {
+    const py = [
+      '#!/usr/bin/env python3',
+      '# Module comment',
+      'def foo():',
+      '    """Compute user score."""',
+      '    s = "# not a comment"',
+      '    return s',
+    ].join('\n');
+
+    const spans = parseComments(py, 'python', true);
+    assert.equal(spans.length, 2);
+    assert.equal(spans[0].content, 'Module comment');
+    assert.equal(spans[1].style, 'docstring');
+    assert.equal(spans[1].content, 'Compute user score.');
+  });
+});
+
+describe('Naming Conventions', () => {
+  it('detects semantic kinds and orders candidates by language', () => {
+    assert.equal(detectSemanticKind('class ', ' {', 'typescript'), 'class');
+    assert.equal(detectSemanticKind('def ', '():', 'python'), 'function');
+    assert.equal(detectSemanticKind('const ', ' = 1;', 'rust'), 'constant');
+    assert.equal(detectSemanticKind('.', ' {', 'css'), 'cssClass');
+
+    const pyCandidates = generateNamingCandidates('get user info', 'python', 'function');
+    assert.equal(pyCandidates[0].identifier, 'get_user_info');
+
+    const tsCandidates = generateNamingCandidates('get user info', 'typescript', 'class');
+    assert.equal(tsCandidates[0].identifier, 'GetUserInfo');
+
+    assert.equal(isAsciiIdentifierOrPhrase('getUserInfo'), true);
+    assert.equal(isAsciiIdentifierOrPhrase('获取用户信息'), false);
+  });
+});
+
+describe('Language Detection', () => {
+  it('detects Chinese, English, Japanese, Korean and skips matching target', () => {
+    assert.equal(detectLanguage('这是一段中文测试'), 'chinese');
+    assert.equal(detectLanguage('Hello world from TypeScript'), 'english');
+    assert.equal(detectLanguage('これは日本語のテストです'), 'japanese');
+    assert.equal(detectLanguage('안녕하세요 세계'), 'korean');
+
+    assert.equal(shouldSkipSameLanguage('这是一段中文注释', 'Chinese'), true);
+    assert.equal(shouldSkipSameLanguage('This is English', 'Chinese'), false);
+  });
+});
+
+describe('Cache & Scheduler & Batcher', () => {
+  it('evicts expired and LRU entries in TranslationCache', async () => {
+    const cache = new TranslationCache(2);
+    cache.set('a', '1', 5000);
+    cache.set('b', '2', 5000);
+    assert.equal(cache.get('a'), '1'); // touches 'a'
+    cache.set('c', '3', 5000); // evicts 'b'
+    assert.equal(cache.get('b'), undefined);
+    assert.equal(cache.get('a'), '1');
+    assert.equal(cache.get('c'), '3');
+
+    cache.set('short', 'x', 10);
+    await new Promise((r) => setTimeout(r, 25));
+    assert.equal(cache.get('short'), undefined);
+  });
+
+  it('deduplicates concurrent in-flight scheduler requests', async () => {
+    const scheduler = new RequestScheduler(2, 0);
+    let calls = 0;
+    const fn = async () => {
+      calls++;
+      await new Promise((r) => setTimeout(r, 20));
+      return 'done';
+    };
+    const [r1, r2] = await Promise.all([
+      scheduler.schedule('same-key', fn),
+      scheduler.schedule('same-key', fn),
+    ]);
+    assert.equal(r1, 'done');
+    assert.equal(r2, 'done');
+    assert.equal(calls, 1);
+  });
+
+  it('batches text and safely falls back when delimiter count mismatches', async () => {
+    const res1 = await translateGroupedWithFallback(
+      ['hello', 'world'],
+      500,
+      async (joined) =>
+        joined
+          .split(BATCH_SENTINEL)
+          .map((s) => `TR(${s.trim()})`)
+          .join(`\n${BATCH_SENTINEL}\n`),
+    );
+    assert.deepEqual(res1, ['TR(hello)', 'TR(world)']);
+
+    // Simulate LLM dropping delimiter -> should fall back to individual calls
+    const res2 = await translateGroupedWithFallback(['one', 'two'], 500, async (s) =>
+      s.includes(BATCH_SENTINEL) ? 'BROKEN_NO_DELIMITER' : `SINGLE(${s})`,
+    );
+    assert.deepEqual(res2, ['SINGLE(one)', 'SINGLE(two)']);
+  });
+});
+
+describe('Markdown Block Splitter', () => {
+  it('keeps fenced code blocks untouched and marks prose translatable', () => {
+    const md = [
+      '# Title',
+      '',
+      'Hello paragraph.',
+      '',
+      '```ts',
+      'const x = 1;',
+      '```',
+      '',
+      '- item one',
+      '- item two',
+    ].join('\n');
+
+    const blocks = splitMarkdownBlocks(md);
+    assert.equal(blocks.length, 4);
+    assert.equal(blocks[0].type, 'heading');
+    assert.equal(blocks[0].translatable, true);
+    assert.equal(blocks[1].type, 'paragraph');
+    assert.equal(blocks[2].type, 'code');
+    assert.equal(blocks[2].translatable, false);
+    assert.equal(blocks[3].type, 'list');
+    assert.equal(blocks[3].translatable, true);
+  });
+});
+
+describe('Git Commit Parser', () => {
+  it('parses git blame porcelain and strips trailing git trailers', () => {
+    const porcelain = [
+      '0c25557ccb122e6f9329cab7ec1cfbb85b4ccc44 49 49 1',
+      'author Alice Chen',
+      'summary PROJ-1042 gateway: supports proxy http requests',
+    ].join('\n');
+    const parsed = parseBlamePorcelain(porcelain);
+    assert.ok(parsed);
+    assert.equal(parsed.sha, '0c25557ccb122e6f9329cab7ec1cfbb85b4ccc44');
+    assert.equal(parsed.author, 'Alice Chen');
+
+    const rawMsg = [
+      'PROJ-1042 gateway: supports proxy http requests',
+      '',
+      '1. Exposed hostinfo RPC',
+      '',
+      'Change-Id: I00570d0c3dab85798d9627b22d25d423317d571a',
+      'Signed-off-by: Alice Chen <alice@example.com>',
+    ].join('\n');
+    assert.equal(
+      cleanCommitMessage(rawMsg),
+      'PROJ-1042 gateway: supports proxy http requests\n\n1. Exposed hostinfo RPC',
+    );
+
+    // Uncommitted zero SHA should return null
+    assert.equal(
+      parseBlamePorcelain('0000000000000000000000000000000000000000 1 1 1\nauthor Not Committed Yet'),
+      null,
+    );
+  });
+});

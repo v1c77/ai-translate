@@ -1,0 +1,830 @@
+{
+  "name": "ai-translate",
+  "displayName": "AI Translate",
+  "description": "AI-powered VS Code translation extension with BYOK support (OpenAI, Anthropic, Gemini, DeepSeek, Custom/Magpie/GLM/Ollama). Zero login, zero subscription.",
+  "version": "0.1.0",
+  "publisher": "v1c77",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/v1c77/ai-translate.git"
+  },
+  "engines": {
+    "vscode": "^1.91.0"
+  },
+  "categories": [
+    "Other",
+    "Programming Languages",
+    "Formatters"
+  ],
+  "keywords": [
+    "translate",
+    "ai",
+    "llm",
+    "openai",
+    "anthropic",
+    "claude",
+    "gemini",
+    "deepseek",
+    "magpie",
+    "hover",
+    "comment",
+    "markdown"
+  ],
+  "icon": "assets/icon.png",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "scripts": {
+    "build": "node esbuild.config.mjs",
+    "watch": "node esbuild.config.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "node test/run-tests.mjs",
+    "package": "npm run build && npx --yes @vscode/vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "^1.91.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.7.0"
+  },
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "aiTranslateLogs",
+          "title": "%view.container.title%",
+          "icon": "assets/activity-icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "aiTranslateLogs": [
+        {
+          "type": "webview",
+          "id": "aiTranslate.terminalLogView",
+          "name": "%view.terminalLogs.name%"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "aiTranslate.translateSelectionStream",
+        "title": "%cmd.translateSelectionStream%",
+        "category": "AI Translate"
+      },
+      {
+        "command": "aiTranslate.replaceSelectedText",
+        "title": "%cmd.replaceSelectedText%",
+        "category": "AI Translate"
+      },
+      {
+        "command": "aiTranslate.replaceHoverSelection",
+        "title": "%cmd.replaceHoverSelection%",
+        "category": "AI Translate"
+      },
+      {
+        "command": "aiTranslate.namingFromSelectedText",
+        "title": "%cmd.namingFromSelectedText%",
+        "category": "AI Translate"
+      },
+      {
+        "command": "aiTranslate.translateAllComments",
+        "title": "%cmd.translateAllComments%",
+        "category": "AI Translate"
+      },
+      {
+        "command": "aiTranslate.translateSelectedComments",
+        "title": "%cmd.translateSelectedComments%",
+        "category": "AI Translate"
+      },
+      {
+        "command": "aiTranslate.replaceHoverComment",
+        "title": "%cmd.replaceHoverComment%",
+        "category": "AI Translate"
+      },
+      {
+        "command": "aiTranslate.setTargetLanguage",
+        "title": "%cmd.setTargetLanguage%",
+        "category": "AI Translate"
+      },
+      {
+        "command": "aiTranslate.setParentLanguage",
+        "title": "%cmd.setParentLanguage%",
+        "category": "AI Translate"
+      },
+      {
+        "command": "aiTranslate.setDefaultEngine",
+        "title": "%cmd.setDefaultEngine%",
+        "category": "AI Translate"
+      },
+      {
+        "command": "aiTranslate.toggleHover",
+        "title": "%cmd.toggleHover%",
+        "category": "AI Translate"
+      },
+      {
+        "command": "aiTranslate.toggleLanguageDetect",
+        "title": "%cmd.toggleLanguageDetect%",
+        "category": "AI Translate"
+      },
+      {
+        "command": "aiTranslate.translateTerminalText",
+        "title": "%cmd.translateTerminalText%",
+        "category": "AI Translate"
+      },
+      {
+        "command": "aiTranslate.openTerminalLogView",
+        "title": "%cmd.openTerminalLogView%",
+        "category": "AI Translate"
+      },
+      {
+        "command": "aiTranslate.sortTerminalLogsAsc",
+        "title": "%cmd.sortTerminalLogsAsc%",
+        "icon": "$(arrow-up)"
+      },
+      {
+        "command": "aiTranslate.sortTerminalLogsDesc",
+        "title": "%cmd.sortTerminalLogsDesc%",
+        "icon": "$(arrow-down)"
+      },
+      {
+        "command": "aiTranslate.clearTerminalLogs",
+        "title": "%cmd.clearTerminalLogs%",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "aiTranslate.openOutputPanel",
+        "title": "%cmd.openOutputPanel%",
+        "category": "AI Translate"
+      },
+      {
+        "command": "aiTranslate.clearOutputPanel",
+        "title": "%cmd.clearOutputPanel%",
+        "category": "AI Translate"
+      },
+      {
+        "command": "aiTranslate.mdPreviewTranslate",
+        "title": "%cmd.mdPreviewTranslate%",
+        "category": "AI Translate",
+        "icon": "$(globe)"
+      },
+      {
+        "command": "aiTranslate.translateExtensionDetails",
+        "title": "%cmd.translateExtensionDetails%",
+        "category": "AI Translate"
+      },
+      {
+        "command": "aiTranslate.translateGitCommit",
+        "title": "%cmd.translateGitCommit%",
+        "category": "AI Translate"
+      },
+      {
+        "command": "aiTranslate.clearCache",
+        "title": "%cmd.clearCache%",
+        "category": "AI Translate"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "aiTranslate.translateSelectionStream",
+        "key": "alt+t",
+        "mac": "alt+t",
+        "when": "editorTextFocus && editorHasSelection"
+      },
+      {
+        "command": "aiTranslate.replaceSelectedText",
+        "key": "alt+shift+t",
+        "mac": "alt+shift+t",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "aiTranslate.namingFromSelectedText",
+        "key": "ctrl+alt+shift+t",
+        "mac": "cmd+alt+shift+t",
+        "when": "editorTextFocus && editorHasSelection"
+      },
+      {
+        "command": "aiTranslate.translateAllComments",
+        "key": "ctrl+alt+shift+c",
+        "mac": "cmd+alt+shift+c",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "aiTranslate.translateSelectedComments",
+        "key": "alt+shift+c",
+        "mac": "alt+shift+c",
+        "when": "editorTextFocus && editorHasSelection"
+      },
+      {
+        "command": "aiTranslate.setTargetLanguage",
+        "key": "ctrl+alt+shift+l",
+        "mac": "cmd+alt+shift+l",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "aiTranslate.setDefaultEngine",
+        "key": "alt+shift+e",
+        "mac": "alt+shift+e",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "aiTranslate.toggleHover",
+        "key": "ctrl+alt+e",
+        "mac": "cmd+alt+e",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "aiTranslate.toggleLanguageDetect",
+        "key": "ctrl+alt+t",
+        "mac": "cmd+alt+t",
+        "when": "editorTextFocus || terminalFocus"
+      },
+      {
+        "command": "aiTranslate.translateTerminalText",
+        "key": "ctrl+alt+`",
+        "mac": "cmd+alt+`",
+        "when": "terminalFocus"
+      },
+      {
+        "command": "aiTranslate.openTerminalLogView",
+        "key": "alt+shift+o",
+        "mac": "alt+shift+o",
+        "when": "editorTextFocus || terminalFocus"
+      },
+      {
+        "command": "aiTranslate.clearTerminalLogs",
+        "key": "alt+c",
+        "mac": "alt+c",
+        "when": "editorTextFocus || terminalFocus"
+      },
+      {
+        "command": "aiTranslate.openOutputPanel",
+        "key": "ctrl+alt+shift+o",
+        "mac": "cmd+alt+shift+o",
+        "when": "editorTextFocus || terminalFocus"
+      },
+      {
+        "command": "aiTranslate.clearOutputPanel",
+        "key": "ctrl+alt+c",
+        "mac": "cmd+alt+c",
+        "when": "editorTextFocus"
+      }
+    ],
+    "submenus": [
+      {
+        "id": "aiTranslate.editorContext",
+        "label": "AI Translate"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "submenu": "aiTranslate.editorContext",
+          "group": "navigation"
+        }
+      ],
+      "aiTranslate.editorContext": [
+        {
+          "command": "aiTranslate.translateSelectionStream",
+          "when": "editorHasSelection",
+          "group": "1_selection@0"
+        },
+        {
+          "command": "aiTranslate.replaceSelectedText",
+          "when": "editorHasSelection",
+          "group": "1_selection@1"
+        },
+        {
+          "command": "aiTranslate.namingFromSelectedText",
+          "when": "editorHasSelection",
+          "group": "1_selection@2"
+        },
+        {
+          "command": "aiTranslate.translateSelectedComments",
+          "when": "editorHasSelection",
+          "group": "2_comments@1"
+        },
+        {
+          "command": "aiTranslate.translateAllComments",
+          "group": "2_comments@2"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "aiTranslate.mdPreviewTranslate",
+          "when": "editorLangId == markdown",
+          "group": "navigation"
+        }
+      ],
+      "extension/context": [
+        {
+          "command": "aiTranslate.translateExtensionDetails",
+          "group": "navigation"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "aiTranslate.sortTerminalLogsAsc",
+          "when": "view == aiTranslate.terminalLogView",
+          "group": "navigation@1"
+        },
+        {
+          "command": "aiTranslate.sortTerminalLogsDesc",
+          "when": "view == aiTranslate.terminalLogView",
+          "group": "navigation@2"
+        },
+        {
+          "command": "aiTranslate.clearTerminalLogs",
+          "when": "view == aiTranslate.terminalLogView",
+          "group": "navigation@3"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "AI Translate",
+      "properties": {
+        "aiTranslate.defaultEngine": {
+          "type": "string",
+          "default": "openai",
+          "markdownDescription": "%config.defaultEngine%",
+          "order": 1
+        },
+        "aiTranslate.targetLanguage": {
+          "type": "string",
+          "default": "English",
+          "description": "%config.targetLanguage%",
+          "order": 2
+        },
+        "aiTranslate.parentLanguage": {
+          "type": "string",
+          "default": "Chinese",
+          "description": "%config.parentLanguage%",
+          "order": 3
+        },
+        "aiTranslate.customPrompt": {
+          "type": "string",
+          "default": "",
+          "description": "%config.customPrompt%",
+          "order": 4
+        },
+        "aiTranslate.stream": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.stream%",
+          "order": 5
+        },
+        "aiTranslate.openai.apiKey": {
+          "type": "string",
+          "default": "",
+          "description": "%config.openai.apiKey%",
+          "order": 10
+        },
+        "aiTranslate.openai.baseUrl": {
+          "type": "string",
+          "default": "https://api.openai.com/v1",
+          "description": "%config.openai.baseUrl%",
+          "order": 11
+        },
+        "aiTranslate.openai.model": {
+          "type": "string",
+          "default": "gpt-4.1-mini",
+          "description": "%config.openai.model%",
+          "order": 12
+        },
+        "aiTranslate.openai.timeout": {
+          "type": "number",
+          "default": 30000,
+          "minimum": 1000,
+          "description": "%config.timeout%",
+          "order": 13
+        },
+        "aiTranslate.anthropic.apiKey": {
+          "type": "string",
+          "default": "",
+          "description": "%config.anthropic.apiKey%",
+          "order": 20
+        },
+        "aiTranslate.anthropic.baseUrl": {
+          "type": "string",
+          "default": "https://api.anthropic.com",
+          "description": "%config.anthropic.baseUrl%",
+          "order": 21
+        },
+        "aiTranslate.anthropic.model": {
+          "type": "string",
+          "default": "claude-haiku-4-5",
+          "description": "%config.anthropic.model%",
+          "order": 22
+        },
+        "aiTranslate.anthropic.maxTokens": {
+          "type": "number",
+          "default": 4096,
+          "minimum": 256,
+          "description": "%config.anthropic.maxTokens%",
+          "order": 23
+        },
+        "aiTranslate.anthropic.timeout": {
+          "type": "number",
+          "default": 30000,
+          "minimum": 1000,
+          "description": "%config.timeout%",
+          "order": 24
+        },
+        "aiTranslate.gemini.apiKey": {
+          "type": "string",
+          "default": "",
+          "description": "%config.gemini.apiKey%",
+          "order": 30
+        },
+        "aiTranslate.gemini.baseUrl": {
+          "type": "string",
+          "default": "https://generativelanguage.googleapis.com",
+          "description": "%config.gemini.baseUrl%",
+          "order": 31
+        },
+        "aiTranslate.gemini.model": {
+          "type": "string",
+          "default": "gemini-2.5-flash-lite",
+          "description": "%config.gemini.model%",
+          "order": 32
+        },
+        "aiTranslate.gemini.timeout": {
+          "type": "number",
+          "default": 30000,
+          "minimum": 1000,
+          "description": "%config.timeout%",
+          "order": 33
+        },
+        "aiTranslate.deepseek.apiKey": {
+          "type": "string",
+          "default": "",
+          "description": "%config.deepseek.apiKey%",
+          "order": 40
+        },
+        "aiTranslate.deepseek.baseUrl": {
+          "type": "string",
+          "default": "https://api.deepseek.com",
+          "description": "%config.deepseek.baseUrl%",
+          "order": 41
+        },
+        "aiTranslate.deepseek.model": {
+          "type": "string",
+          "default": "deepseek-chat",
+          "description": "%config.deepseek.model%",
+          "order": 42
+        },
+        "aiTranslate.deepseek.disableThinking": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.deepseek.disableThinking%",
+          "order": 43
+        },
+        "aiTranslate.deepseek.timeout": {
+          "type": "number",
+          "default": 30000,
+          "minimum": 1000,
+          "description": "%config.timeout%",
+          "order": 44
+        },
+        "aiTranslate.customEngines": {
+          "type": "array",
+          "default": [],
+          "markdownDescription": "%config.customEngines%",
+          "order": 50,
+          "defaultSnippets": [
+            {
+              "label": "Magpie Local Gateway (OpenAI-compatible)",
+              "body": [
+                {
+                  "name": "magpie",
+                  "enabled": true,
+                  "apiUrl": "http://127.0.0.1:3425/v1/chat/completions",
+                  "method": "POST",
+                  "headers": {
+                    "Content-Type": "application/json"
+                  },
+                  "body": {
+                    "model": "group/fast-cheap",
+                    "thinking": {
+                      "type": "disabled"
+                    },
+                    "messages": [
+                      {
+                        "role": "system",
+                        "content": "{{systemPrompt}}"
+                      },
+                      {
+                        "role": "user",
+                        "content": "{{prompt}}"
+                      }
+                    ],
+                    "stream": true
+                  },
+                  "responsePath": "choices.0.message.content",
+                  "stream": true,
+                  "streamResponsePath": "choices.0.delta.content",
+                  "timeout": 30000
+                }
+              ]
+            },
+            {
+              "label": "Zhipu GLM (OpenAI-compatible)",
+              "body": [
+                {
+                  "name": "glm",
+                  "enabled": true,
+                  "apiUrl": "https://open.bigmodel.cn/api/paas/v4/chat/completions",
+                  "method": "POST",
+                  "headers": {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer YOUR_API_KEY"
+                  },
+                  "body": {
+                    "model": "glm-4-flash",
+                    "messages": [
+                      {
+                        "role": "system",
+                        "content": "You are a helpful and precise assistant for translation. Only return the translated result without any extra explanation or commentary."
+                      },
+                      {
+                        "role": "user",
+                        "content": "Translate the following text from {{from}} to {{to}}:\n{{text}}"
+                      }
+                    ],
+                    "stream": false
+                  },
+                  "responsePath": "choices.0.message.content",
+                  "timeout": 30000
+                }
+              ]
+            }
+          ],
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "apiUrl"
+            ],
+            "properties": {
+              "enabled": {
+                "type": "boolean",
+                "default": true,
+                "description": "Whether this custom engine is enabled."
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Unique name for this custom engine (used in aiTranslate.defaultEngine)."
+              },
+              "apiUrl": {
+                "type": "string",
+                "minLength": 1,
+                "description": "HTTP endpoint URL (e.g. http://127.0.0.1:3425/v1/chat/completions)."
+              },
+              "method": {
+                "type": "string",
+                "enum": [
+                  "GET",
+                  "POST"
+                ],
+                "default": "POST",
+                "description": "HTTP method."
+              },
+              "headers": {
+                "type": "object",
+                "default": {},
+                "description": "HTTP headers (supports {{from}}, {{to}}, {{text}} placeholders)."
+              },
+              "query": {
+                "type": "object",
+                "default": {},
+                "description": "URL query parameters (supports {{from}}, {{to}}, {{text}} placeholders)."
+              },
+              "body": {
+                "default": {},
+                "description": "HTTP request body (JSON object or string; supports {{from}}, {{to}}, {{text}})."
+              },
+              "responsePath": {
+                "type": "string",
+                "default": "choices.0.message.content",
+                "description": "Dot/bracket path into JSON response (e.g. choices.0.message.content or choices[0].message.content)."
+              },
+              "stream": {
+                "type": "boolean",
+                "description": "Enable SSE/NDJSON streaming for this custom engine (inherits aiTranslate.stream when omitted)."
+              },
+              "streamResponsePath": {
+                "type": "string",
+                "default": "choices.0.delta.content",
+                "description": "Dot/bracket path into each streamed SSE/NDJSON chunk (e.g. choices.0.delta.content or response)."
+              },
+              "batchStrategy": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "join",
+                  "array"
+                ],
+                "default": "none",
+                "description": "Batch request strategy."
+              },
+              "joinDelimiter": {
+                "type": "string",
+                "default": "\n$AI_TRANSLATE_SPLIT$\n",
+                "description": "Delimiter used when batchStrategy is join."
+              },
+              "fromLanguages": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Optional source language name to code mapping."
+              },
+              "toLanguages": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Optional target language name to code mapping."
+              },
+              "timeout": {
+                "type": "number",
+                "default": 30000,
+                "minimum": 1000,
+                "description": "Request timeout in milliseconds."
+              }
+            }
+          }
+        },
+        "aiTranslate.hover.enable": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.hover.enable%",
+          "order": 60
+        },
+        "aiTranslate.hover.extensions": {
+          "type": "string",
+          "default": "js,jsx,ts,tsx,java,py,c,h,cpp,cc,cxx,hpp,hh,hxx,rs,go,cs,php,rb,swift,kt,kts,scala,dart,lua",
+          "description": "%config.hover.extensions%",
+          "order": 61
+        },
+        "aiTranslate.hover.selection": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.hover.selection%",
+          "order": 61.5
+        },
+        "aiTranslate.hover.comment": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.hover.comment%",
+          "order": 62
+        },
+        "aiTranslate.hover.diagnostics": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.hover.diagnostics%",
+          "order": 63
+        },
+        "aiTranslate.hover.prompt": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.hover.prompt%",
+          "order": 64
+        },
+        "aiTranslate.hover.gitCommit": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.hover.gitCommit%",
+          "order": 64.5
+        },
+        "aiTranslate.hover.string": {
+          "type": "boolean",
+          "default": false,
+          "description": "%config.hover.string%",
+          "order": 65
+        },
+        "aiTranslate.hover.variable": {
+          "type": "boolean",
+          "default": false,
+          "description": "%config.hover.variable%",
+          "order": 66
+        },
+        "aiTranslate.multiLineMerge": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.multiLineMerge%",
+          "order": 70
+        },
+        "aiTranslate.openOutputPanel": {
+          "type": "boolean",
+          "default": false,
+          "description": "%config.openOutputPanel%",
+          "order": 71
+        },
+        "aiTranslate.showTerminalSelectTranslateBar": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.showTerminalSelectTranslateBar%",
+          "order": 72
+        },
+        "aiTranslate.cacheTime": {
+          "type": "number",
+          "default": 600000,
+          "minimum": 0,
+          "description": "%config.cacheTime%",
+          "order": 73
+        },
+        "aiTranslate.optimize.concurrencyNum": {
+          "type": "number",
+          "default": 4,
+          "minimum": 1,
+          "maximum": 32,
+          "description": "%config.optimize.concurrencyNum%",
+          "order": 80
+        },
+        "aiTranslate.optimize.requestGapDelay": {
+          "type": "number",
+          "default": 20,
+          "minimum": 0,
+          "description": "%config.optimize.requestGapDelay%",
+          "order": 81
+        },
+        "aiTranslate.optimize.enableLanguageDetect": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.optimize.enableLanguageDetect%",
+          "order": 82
+        },
+        "aiTranslate.optimize.languageDetectSize": {
+          "type": "number",
+          "default": 200,
+          "minimum": 10,
+          "description": "%config.optimize.languageDetectSize%",
+          "order": 83
+        },
+        "aiTranslate.optimize.translateBatchSize": {
+          "type": "number",
+          "default": 500,
+          "minimum": 1,
+          "description": "%config.optimize.translateBatchSize%",
+          "order": 84
+        },
+        "aiTranslate.namingConventions": {
+          "type": "object",
+          "default": {
+            "default": {
+              "variable": "camelCase",
+              "constant": "UPPER_SNAKE_CASE",
+              "function": "camelCase",
+              "class": "PascalCase",
+              "interface": "PascalCase",
+              "type": "PascalCase",
+              "cssClass": "kebab-case"
+            },
+            "python": {
+              "variable": "snake_case",
+              "constant": "UPPER_SNAKE_CASE",
+              "function": "snake_case",
+              "class": "PascalCase"
+            },
+            "rust": {
+              "variable": "snake_case",
+              "constant": "UPPER_SNAKE_CASE",
+              "function": "snake_case",
+              "class": "PascalCase",
+              "type": "PascalCase"
+            },
+            "go": {
+              "variable": "camelCase",
+              "constant": "PascalCase",
+              "function": "camelCase",
+              "class": "PascalCase",
+              "interface": "PascalCase",
+              "type": "PascalCase"
+            },
+            "c": {
+              "variable": "snake_case",
+              "constant": "UPPER_SNAKE_CASE",
+              "function": "snake_case",
+              "class": "snake_case",
+              "type": "snake_case"
+            },
+            "cpp": {
+              "variable": "snake_case",
+              "constant": "UPPER_SNAKE_CASE",
+              "function": "snake_case",
+              "class": "PascalCase",
+              "type": "PascalCase"
+            }
+          },
+          "description": "%config.namingConventions%",
+          "order": 90
+        }
+      }
+    }
+  }
+}
