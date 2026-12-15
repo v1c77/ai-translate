@@ -4,4 +4,5 @@ dist/
 .DS_Store
 .vscode-test/
 .test-dist/
+.claude/settings.local.json
 coverage/
