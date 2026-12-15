@@ -27,6 +27,18 @@ function makePronounceLink(textToSpeak: string): string {
   return ` · [$(unmute)](${uri.toString()} "Pronounce: ${speakable.replace(/"/g, "'")}")`;
 }
 
+function makeCopyLink(translatedText: string, withLabel = false): string {
+  if (!translatedText.trim()) {
+    return '';
+  }
+  const uri = vscode.Uri.parse(
+    `command:aiTranslate.copyText?${encodeURIComponent(JSON.stringify([translatedText]))}`,
+  );
+  return withLabel
+    ? ` · [$(copy) Copy](${uri.toString()} "Copy translation")`
+    : ` · [$(copy)](${uri.toString()} "Copy translation")`;
+}
+
 export interface ReplaceHoverCommentArgs {
   uri: string;
   startOffset: number;
@@ -164,29 +176,21 @@ export class AiTranslateHoverProvider implements vscode.HoverProvider {
               signal: abortController.signal,
             });
             if (translated && translated.trim() !== selectedText.trim() && !token.isCancellationRequested) {
-              const args: ReplaceHoverSelectionArgs = {
-                uri: document.uri.toString(),
-                startOffset: document.offsetAt(editor.selection.start),
-                endOffset: document.offsetAt(editor.selection.end),
-                translated,
-              };
-              const replaceUri = vscode.Uri.parse(
-                `command:aiTranslate.replaceHoverSelection?${encodeURIComponent(JSON.stringify([args]))}`,
-              );
               const streamUri = vscode.Uri.parse(
                 'command:aiTranslate.translateSelectionStream',
               );
               const md = new vscode.MarkdownString(undefined, true);
               md.isTrusted = {
                 enabledCommands: [
-                  'aiTranslate.replaceHoverSelection',
+                  'aiTranslate.copyText',
                   'aiTranslate.translateSelectionStream',
                   'aiTranslate.pronounceText',
                 ],
               };
               const speakLink = makePronounceLink(selectedText);
+              const copyLink = makeCopyLink(translated, true);
               md.appendMarkdown(
-                `**$(sparkle) AI Translate** \`${cfg.defaultEngine}\`${speakLink} · [$(replace) Replace](${replaceUri.toString()}) · [$(pulse) Stream View](${streamUri.toString()})\n\n`,
+                `**$(sparkle) AI Translate** \`${cfg.defaultEngine}\`${speakLink}${copyLink} · [$(pulse) Stream View](${streamUri.toString()})\n\n`,
               );
               md.appendMarkdown(translated);
               return new vscode.Hover([md], editor.selection);
@@ -334,9 +338,9 @@ export class AiTranslateHoverProvider implements vscode.HoverProvider {
           });
           if (translated && translated.trim() !== hitStr.content.trim()) {
             const md = new vscode.MarkdownString(undefined, true);
-            md.isTrusted = { enabledCommands: ['aiTranslate.pronounceText'] };
+            md.isTrusted = { enabledCommands: ['aiTranslate.pronounceText', 'aiTranslate.copyText'] };
             md.appendMarkdown(
-              `**$(sparkle) AI Translate · String** \`${cfg.defaultEngine}\`${makePronounceLink(hitStr.content)}\n\n${translated}`,
+              `**$(sparkle) AI Translate · String** \`${cfg.defaultEngine}\`${makePronounceLink(hitStr.content)}${makeCopyLink(translated)}\n\n${translated}`,
             );
             sections.push(md);
             hoverRange =
@@ -383,9 +387,9 @@ export class AiTranslateHoverProvider implements vscode.HoverProvider {
             const wordAtPos = document.getWordRangeAtPosition(position);
             const speakTarget = wordAtPos ? document.getText(wordAtPos) : signature || prose;
             const md = new vscode.MarkdownString(undefined, true);
-            md.isTrusted = { enabledCommands: ['aiTranslate.pronounceText'] };
+            md.isTrusted = { enabledCommands: ['aiTranslate.pronounceText', 'aiTranslate.copyText'] };
             md.appendMarkdown(
-              `**$(sparkle) AI Translate · Doc** \`${cfg.defaultEngine}\`${makePronounceLink(speakTarget)}\n\n${translated}`,
+              `**$(sparkle) AI Translate · Doc** \`${cfg.defaultEngine}\`${makePronounceLink(speakTarget)}${makeCopyLink(translated)}\n\n${translated}`,
             );
             sections.push(md);
           }
@@ -409,9 +413,9 @@ export class AiTranslateHoverProvider implements vscode.HoverProvider {
               const wordAtPos = document.getWordRangeAtPosition(position);
               const speakTarget = wordAtPos ? document.getText(wordAtPos) : symbolTarget;
               const md = new vscode.MarkdownString(undefined, true);
-              md.isTrusted = { enabledCommands: ['aiTranslate.pronounceText'] };
+              md.isTrusted = { enabledCommands: ['aiTranslate.pronounceText', 'aiTranslate.copyText'] };
               md.appendMarkdown(
-                `**$(sparkle) AI Translate · Overview** \`${cfg.defaultEngine}\`${makePronounceLink(speakTarget)}\n\n${translated}`,
+                `**$(sparkle) AI Translate · Overview** \`${cfg.defaultEngine}\`${makePronounceLink(speakTarget)}${makeCopyLink(translated)}\n\n${translated}`,
               );
               sections.push(md);
             }
@@ -445,9 +449,9 @@ export class AiTranslateHoverProvider implements vscode.HoverProvider {
             });
             if (translated && translated.trim() !== textToTranslate.trim()) {
               const md = new vscode.MarkdownString(undefined, true);
-              md.isTrusted = { enabledCommands: ['aiTranslate.pronounceText'] };
+              md.isTrusted = { enabledCommands: ['aiTranslate.pronounceText', 'aiTranslate.copyText'] };
               md.appendMarkdown(
-                `**$(sparkle) AI Translate · Symbol** \`${cfg.defaultEngine}\`${makePronounceLink(textToTranslate)}\n\n${translated}`,
+                `**$(sparkle) AI Translate · Symbol** \`${cfg.defaultEngine}\`${makePronounceLink(textToTranslate)}${makeCopyLink(translated)}\n\n${translated}`,
               );
               sections.push(md);
               hoverRange = hoverRange ?? wordRange;
@@ -517,10 +521,10 @@ export class AiTranslateHoverProvider implements vscode.HoverProvider {
     );
     const md = new vscode.MarkdownString(undefined, true);
     md.isTrusted = {
-      enabledCommands: ['aiTranslate.translateGitCommit'],
+      enabledCommands: ['aiTranslate.translateGitCommit', 'aiTranslate.copyText'],
     };
     md.appendMarkdown(
-      `**$(git-commit) AI Translate · Commit \`${commit.shortSha}\`** \`${engineName}\` · [$(pulse) Stream View](${streamCmd.toString()})\n\n`,
+      `**$(git-commit) AI Translate · Commit \`${commit.shortSha}\`** \`${engineName}\`${makeCopyLink(translated)} · [$(pulse) Stream View](${streamCmd.toString()})\n\n`,
     );
     md.appendMarkdown(translated);
     return md;

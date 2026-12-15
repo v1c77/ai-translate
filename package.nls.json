@@ -22,6 +22,7 @@
   "cmd.clearOutputPanel": "Clear Output Log Panel",
   "cmd.mdPreviewTranslate": "Markdown Immersive Translate Preview",
   "cmd.translateExtensionDetails": "AI Translate: Immersive Translate Extension README",
+  "cmd.copyText": "Copy Translation to Clipboard",
   "cmd.pronounceText": "Pronounce Word or Selected Text",
   "cmd.translateGitCommit": "Translate Git Commit for Current Line (Live Stream)",
   "cmd.clearCache": "Clear Translation Cache",

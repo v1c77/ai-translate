@@ -22,6 +22,7 @@
   "cmd.clearOutputPanel": "清除输出日志面板",
   "cmd.mdPreviewTranslate": "Markdown 沉浸式预览翻译",
   "cmd.translateExtensionDetails": "AI 翻译：沉浸式翻译插件详情",
+  "cmd.copyText": "复制译文到剪贴板",
   "cmd.pronounceText": "朗读当前单词或选中文本",
   "cmd.translateGitCommit": "流式翻译当前行的 Git Commit 信息",
   "cmd.clearCache": "清除翻译缓存",

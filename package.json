@@ -70,12 +70,6 @@
     },
     "commands": [
       {
-        "command": "aiTranslate.pronounceText",
-        "key": "alt+p",
-        "mac": "alt+p",
-        "when": "editorTextFocus"
-      },
-      {
         "command": "aiTranslate.translateSelectionStream",
         "title": "%cmd.translateSelectionStream%",
         "category": "AI Translate"
@@ -179,6 +173,11 @@
       {
         "command": "aiTranslate.translateExtensionDetails",
         "title": "%cmd.translateExtensionDetails%",
+        "category": "AI Translate"
+      },
+      {
+        "command": "aiTranslate.copyText",
+        "title": "%cmd.copyText%",
         "category": "AI Translate"
       },
       {

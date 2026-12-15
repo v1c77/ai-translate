@@ -71,6 +71,12 @@ export function activate(context: vscode.ExtensionContext): void {
   };
 
   // Core translation commands
+  register('aiTranslate.copyText', async (textArg?: string) => {
+    if (typeof textArg === 'string' && textArg) {
+      await vscode.env.clipboard.writeText(textArg);
+      vscode.window.setStatusBarMessage('$(check) AI Translate: Copied to clipboard', 2500);
+    }
+  });
   register('aiTranslate.pronounceText', async (textArg?: string) => {
     let text = typeof textArg === 'string' ? textArg.trim() : '';
     if (!text) {
