@@ -4,7 +4,7 @@
   "description": "AI-powered VS Code translation extension with BYOK support (OpenAI, Anthropic, Gemini, DeepSeek, Custom/Magpie/GLM/Ollama). Zero login, zero subscription.",
   "version": "0.1.0",
   "publisher": "v1c77",
-  "license": "MIT",
+  "license": "WTFPL",
   "repository": {
     "type": "git",
     "url": "https://github.com/v1c77/ai-translate.git"

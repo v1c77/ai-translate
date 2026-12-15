@@ -30,4 +30,4 @@ npm run package
 
 ## License
 
-[MIT](./LICENSE)
+[WTFPL](./LICENSE)

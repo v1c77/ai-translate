@@ -131,4 +131,4 @@ code --install-extension ai-translate-0.1.0.vsix
 
 ## 📄 License
 
-[MIT](./LICENSE)
+[WTFPL](./LICENSE)
