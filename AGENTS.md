@@ -33,13 +33,19 @@ npm run package
 
 When an AI coding agent creates a git commit in this repository:
 
-1. **Include AI attribution trailers** at the end of the commit message (e.g. `Co-Authored-By:` or `Generated-by:` / `Made-with:` identifying the agent/model used), for example:
-   ```text
-   feat: improve hover symbol overview prompt
-
-   Co-Authored-By: Claude <noreply@anthropic.com>
-   ```
-   (Use the actual agent/assistant name you are running as.)
+1. **Include AI attribution trailers** at the end of the commit message using the matching GitHub-recognized `Co-Authored-By` identity for the agent you are running as:
+   - **Antigravity / Gemini**:
+     ```text
+     Co-Authored-By: gemini-code-assist[bot] <176961590+gemini-code-assist[bot]@users.noreply.github.com>
+     ```
+   - **Claude Code**:
+     ```text
+     Co-Authored-By: Claude <noreply@anthropic.com>
+     ```
+   - **Cursor**:
+     ```text
+     Co-Authored-By: cursoragent <199161495+cursoragent@users.noreply.github.com>
+     ```
 2. **Do not strip AI trailers** in this repository. Local git config sets `core.hooksPath = .git/hooks` and `gerrit.createChangeId = false` so global work hooks do not block AI attribution or inject Gerrit `Change-Id` trailers.
 3. **Keep commits clean and public-safe**: never commit API keys, LAN tokens, private IPs, or internal company ticket/employee names into code, tests, or docs.
 4. Use conventional commit prefixes (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`, `ci:`).
