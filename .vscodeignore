@@ -1,6 +1,8 @@
 .vscode/
 .github/
 .claude/
+AGENTS.md
+CLAUDE.md
 src/
 test/
 .test-dist/
