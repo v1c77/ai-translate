@@ -52,4 +52,4 @@ When an AI coding agent creates a git commit in this repository:
 
 ## Releases
 
-Pushing a version tag matching `v*` (e.g. `git tag -a v0.1.1 -m "v0.1.1" && git push origin v0.1.1`) triggers `.github/workflows/release.yml` to run checks, build the `.vsix`, compute its SHA-256 checksum, and publish a GitHub Release automatically.
+Pushing a version tag matching `v*` (e.g. `git tag -a v0.1.2 -m "v0.1.2" && git push origin v0.1.2`) triggers `.github/workflows/release.yml` to run checks, build the `.vsix` + SHA-256 checksum, publish a GitHub Release, and automatically publish to **Visual Studio Marketplace** (when `VSCE_PAT` secret is set) and **Open VSX Registry** (when `OVSX_PAT` secret is set, covering Cursor / Antigravity IDE / Windsurf / VSCodium). See `docs/publishing.md` for one-time token setup.
