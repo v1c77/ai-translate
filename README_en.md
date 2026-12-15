@@ -4,6 +4,23 @@
 
 A **100% open-source, AI-native, BYOK (Bring Your Own Key)** translation extension for VS Code, Cursor, and Antigravity IDE — **no login, no subscription, no telemetry**, and works seamlessly on air-gapped Remote-SSH dev machines.
 
+## Screenshots
+
+### Context-Aware Function & Symbol Overview
+Hover over functions or symbols (even without doc comments) to get a concise translated overview informed by surrounding code context:
+
+![Hover Function Overview](./assets/screenshots/hover-function-overview.png)
+
+### Incremental GitLens Commit Message Translation
+Hover over trailing inline Git blame annotations to see translated commit messages appended right below GitLens, with a one-click **Stream View** link:
+
+![Hover Git Commit](./assets/screenshots/hover-git-commit.jpg)
+
+### Incremental LSP Documentation Translation
+Keeps the native LSP hover (`gopls`, `clangd`, `tsserver`, etc.) intact while appending AI-translated documentation:
+
+![Hover LSP Doc](./assets/screenshots/hover-lsp-doc.png)
+
 ## Features
 
 - **Built-in AI Providers (BYOK)**: OpenAI, Anthropic, Google Gemini, DeepSeek.

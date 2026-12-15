@@ -3,6 +3,7 @@
 .claude/
 AGENTS.md
 CLAUDE.md
+assets/screenshots/
 src/
 test/
 .test-dist/
