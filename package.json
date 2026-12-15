@@ -1,7 +1,7 @@
 {
   "name": "ai-translate",
   "displayName": "AI Translate",
-  "description": "AI-powered VS Code translation extension with BYOK support (OpenAI, Anthropic, Gemini, DeepSeek, Custom/Magpie/GLM/Ollama). Zero login, zero subscription.",
+  "description": "Not just English-to-Chinese — context-aware AI translation & code comprehension for VS Code / Cursor / Antigravity IDE. Unpack dense names, explain symbols & Git commits in context, and warm up fast in AI-heavy codebases (BYOK, zero login).",
   "version": "0.1.0",
   "publisher": "v1c77",
   "license": "WTFPL",
