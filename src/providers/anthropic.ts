@@ -50,7 +50,7 @@ export class AnthropicProvider implements TranslationProvider {
     const payload = {
       model: this.cfg.model.trim(),
       max_tokens: this.cfg.maxTokens || 4096,
-      system: buildSystemPrompt(req.context, this.cfg.customPrompt),
+      system: buildSystemPrompt(req.context, this.cfg.customPrompt, req.includePhonetic),
       messages: [
         { role: 'user', content: buildUserPrompt(req) },
       ],

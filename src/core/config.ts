@@ -35,6 +35,11 @@ export interface ExtensionConfig extends ProviderSettingsSnapshot {
     languageDetectSize: number;
     translateBatchSize: number;
   };
+  pronunciation: {
+    showPhonetic: boolean;
+    accent: 'en-US' | 'en-GB';
+    rate: number;
+  };
   namingConventions: NamingConventionsMap;
 }
 
@@ -97,6 +102,11 @@ export function getConfig(): ExtensionConfig {
       enableLanguageDetect: cfg.get<boolean>('optimize.enableLanguageDetect', false),
       languageDetectSize: cfg.get<number>('optimize.languageDetectSize', 200),
       translateBatchSize: cfg.get<number>('optimize.translateBatchSize', 500),
+    },
+    pronunciation: {
+      showPhonetic: cfg.get<boolean>('pronunciation.showPhonetic', true),
+      accent: cfg.get<'en-US' | 'en-GB'>('pronunciation.accent', 'en-US'),
+      rate: cfg.get<number>('pronunciation.rate', 1.0),
     },
     namingConventions: cfg.get<NamingConventionsMap>(
       'namingConventions',

@@ -24,6 +24,8 @@ export interface TranslateRequest {
   to: string;
   context?: TranslateContext;
   codeContext?: CodeContext;
+  /** When true, include IPA phonetic transcription for single words / non-trivial English terms. */
+  includePhonetic?: boolean;
   signal?: AbortSignal;
   /** When provided and streaming is supported, called progressively as text deltas arrive. */
   onChunk?: (delta: string, accumulated: string) => void;
@@ -133,10 +135,14 @@ export const SUPPORTED_LANGUAGES = [
 export function buildSystemPrompt(
   context: TranslateContext = 'general',
   customPrompt?: string,
+  includePhonetic = false,
 ): string {
   if (customPrompt && customPrompt.trim()) {
     return customPrompt.trim();
   }
+  const phoneticHint = includePhonetic
+    ? ' Include concise IPA phonetic pronunciation (e.g. `/ˈvæl.ɪ.deɪt/`) for unfamiliar or key English words.'
+    : '';
   switch (context) {
     case 'comment':
       return 'You are a precise software engineering translator. Translate the given code comment accurately. Keep code identifiers, inline backticks, URLs, and tags like @param/@returns intact. Return ONLY the translated text without extra explanation or quotes.';
@@ -149,17 +155,17 @@ export function buildSystemPrompt(
     case 'symbol':
       return (
         'You are a concise code reading assistant. Given a target code identifier/signature and any surrounding or definition code context, respond in the target language with:\n' +
-        '1. **Name meaning**: concisely translate and unpack the identifier name itself (breaking down compound camelCase/snake_case words and abbreviations like BM, RPC, CAS, etc.).\n' +
+        `1. **Name meaning**: concisely translate and unpack the identifier name itself (breaking down compound camelCase/snake_case words and abbreviations like BM, RPC, CAS, etc.).${phoneticHint}\n` +
         '2. **Technical role**: in 1 to 2 clear sentences, explain what it technically represents or does based on its signature, definition, and surrounding code.\n' +
         'Keep exact identifier and type names in inline backticks. Be direct and concise with no preamble.'
       );
     case 'gitCommit':
       return 'You are a precise software engineering translator. Translate or clarify the given Git commit message in the target language while keeping ticket IDs (e.g. PROJ-1234), component/API/RPC names, code identifiers, and list numbering intact. Return ONLY the translated/clarified commit message without extra explanation.';
     case 'hover':
-      return 'You are a concise software engineering translator and code reading assistant. Use any surrounding code context ONLY to accurately disambiguate technical terms and domain meaning. Express the target text clearly in the target language — if it is already in the target language but dense with jargon, abbreviations, or terse code phrasing, clarify it concisely in plain target language. Return ONLY the result without preamble.';
+      return `You are a concise software engineering translator and code reading assistant. Use any surrounding code context ONLY to accurately disambiguate technical terms and domain meaning. Express the target text clearly in the target language — if it is already in the target language but dense with jargon, abbreviations, or terse code phrasing, clarify it concisely in plain target language.${phoneticHint} Return ONLY the result without preamble.`;
     case 'general':
     default:
-      return 'You are a helpful and precise assistant for technical translation. Use any surrounding code context ONLY to disambiguate technical terms. Translate or clearly rewrite the target text into the target language and return ONLY the result without any extra explanation, quotes, or commentary. Preserve original formatting and line breaks.';
+      return `You are a helpful and precise assistant for technical translation. Use any surrounding code context ONLY to disambiguate technical terms. Translate or clearly rewrite the target text into the target language and return ONLY the result without any extra explanation, quotes, or commentary. Preserve original formatting and line breaks.${phoneticHint}`;
   }
 }
 

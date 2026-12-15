@@ -13,7 +13,19 @@ import {
 } from '../core/config.js';
 import { gitCommitCache } from '../core/gitCommit.js';
 import { extractHoverParts } from '../core/hoverExtract.js';
+import { extractSpeakableSymbol } from '../core/pronunciation.js';
 import type { TranslationService } from '../core/translator.js';
+
+function makePronounceLink(textToSpeak: string): string {
+  const speakable = extractSpeakableSymbol(textToSpeak);
+  if (!speakable) {
+    return '';
+  }
+  const uri = vscode.Uri.parse(
+    `command:aiTranslate.pronounceText?${encodeURIComponent(JSON.stringify([speakable]))}`,
+  );
+  return ` · [$(unmute)](${uri.toString()} "Pronounce: ${speakable.replace(/"/g, "'")}")`;
+}
 
 export interface ReplaceHoverCommentArgs {
   uri: string;
@@ -169,10 +181,12 @@ export class AiTranslateHoverProvider implements vscode.HoverProvider {
                 enabledCommands: [
                   'aiTranslate.replaceHoverSelection',
                   'aiTranslate.translateSelectionStream',
+                  'aiTranslate.pronounceText',
                 ],
               };
+              const speakLink = makePronounceLink(selectedText);
               md.appendMarkdown(
-                `**$(sparkle) AI Translate** \`${cfg.defaultEngine}\` · [$(replace) Replace](${replaceUri.toString()}) · [$(pulse) Stream View](${streamUri.toString()})\n\n`,
+                `**$(sparkle) AI Translate** \`${cfg.defaultEngine}\`${speakLink} · [$(replace) Replace](${replaceUri.toString()}) · [$(pulse) Stream View](${streamUri.toString()})\n\n`,
               );
               md.appendMarkdown(translated);
               return new vscode.Hover([md], editor.selection);
@@ -319,9 +333,10 @@ export class AiTranslateHoverProvider implements vscode.HoverProvider {
             signal: abortController.signal,
           });
           if (translated && translated.trim() !== hitStr.content.trim()) {
-            const md = new vscode.MarkdownString(
-              `**$(sparkle) AI Translate · String** \`${cfg.defaultEngine}\`\n\n${translated}`,
-              true,
+            const md = new vscode.MarkdownString(undefined, true);
+            md.isTrusted = { enabledCommands: ['aiTranslate.pronounceText'] };
+            md.appendMarkdown(
+              `**$(sparkle) AI Translate · String** \`${cfg.defaultEngine}\`${makePronounceLink(hitStr.content)}\n\n${translated}`,
             );
             sections.push(md);
             hoverRange =
@@ -365,9 +380,12 @@ export class AiTranslateHoverProvider implements vscode.HoverProvider {
             signal: abortController.signal,
           });
           if (translated && translated.trim() !== prose.trim()) {
-            const md = new vscode.MarkdownString(
-              `**$(sparkle) AI Translate · Doc** \`${cfg.defaultEngine}\`\n\n${translated}`,
-              true,
+            const wordAtPos = document.getWordRangeAtPosition(position);
+            const speakTarget = wordAtPos ? document.getText(wordAtPos) : signature || prose;
+            const md = new vscode.MarkdownString(undefined, true);
+            md.isTrusted = { enabledCommands: ['aiTranslate.pronounceText'] };
+            md.appendMarkdown(
+              `**$(sparkle) AI Translate · Doc** \`${cfg.defaultEngine}\`${makePronounceLink(speakTarget)}\n\n${translated}`,
             );
             sections.push(md);
           }
@@ -388,9 +406,12 @@ export class AiTranslateHoverProvider implements vscode.HoverProvider {
               signal: abortController.signal,
             });
             if (translated && translated.trim() !== symbolTarget.trim()) {
-              const md = new vscode.MarkdownString(
-                `**$(sparkle) AI Translate · Overview** \`${cfg.defaultEngine}\`\n\n${translated}`,
-                true,
+              const wordAtPos = document.getWordRangeAtPosition(position);
+              const speakTarget = wordAtPos ? document.getText(wordAtPos) : symbolTarget;
+              const md = new vscode.MarkdownString(undefined, true);
+              md.isTrusted = { enabledCommands: ['aiTranslate.pronounceText'] };
+              md.appendMarkdown(
+                `**$(sparkle) AI Translate · Overview** \`${cfg.defaultEngine}\`${makePronounceLink(speakTarget)}\n\n${translated}`,
               );
               sections.push(md);
             }
@@ -423,9 +444,10 @@ export class AiTranslateHoverProvider implements vscode.HoverProvider {
               signal: abortController.signal,
             });
             if (translated && translated.trim() !== textToTranslate.trim()) {
-              const md = new vscode.MarkdownString(
-                `**$(sparkle) AI Translate · Symbol** \`${cfg.defaultEngine}\`\n\n${translated}`,
-                true,
+              const md = new vscode.MarkdownString(undefined, true);
+              md.isTrusted = { enabledCommands: ['aiTranslate.pronounceText'] };
+              md.appendMarkdown(
+                `**$(sparkle) AI Translate · Symbol** \`${cfg.defaultEngine}\`${makePronounceLink(textToTranslate)}\n\n${translated}`,
               );
               sections.push(md);
               hoverRange = hoverRange ?? wordRange;

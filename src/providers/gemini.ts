@@ -49,7 +49,7 @@ export class GeminiProvider implements TranslationProvider {
 
     const payload = {
       systemInstruction: {
-        parts: [{ text: buildSystemPrompt(req.context, this.cfg.customPrompt) }],
+        parts: [{ text: buildSystemPrompt(req.context, this.cfg.customPrompt, req.includePhonetic) }],
       },
       contents: [
         {

@@ -48,7 +48,7 @@ export class DeepSeekProvider implements TranslationProvider {
     const payload: Record<string, unknown> = {
       model: this.cfg.model.trim(),
       messages: [
-        { role: 'system', content: buildSystemPrompt(req.context, this.cfg.customPrompt) },
+        { role: 'system', content: buildSystemPrompt(req.context, this.cfg.customPrompt, req.includePhonetic) },
         { role: 'user', content: buildUserPrompt(req) },
       ],
       stream: wantStream,

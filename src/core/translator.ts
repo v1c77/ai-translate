@@ -6,6 +6,7 @@ import { TranslationCache } from './cache.js';
 import { getConfig } from './config.js';
 import { shouldSkipSameLanguage } from './languageDetect.js';
 import type { Logger } from './logger.js';
+import { isShortWordOrIdentifier } from './pronunciation.js';
 import { RequestScheduler } from './scheduler.js';
 
 export interface TranslateOptions {
@@ -84,7 +85,12 @@ export class TranslationService {
             .digest('hex')
             .slice(0, 10)
         : '';
-    const cacheKey = `${provider.configFingerprint}|${context}|${ctxHash}|${from}|${to}|${trimmed}`;
+    const includePhonetic =
+      cfg.pronunciation.showPhonetic &&
+      (context === 'symbol' ||
+        ((context === 'hover' || context === 'general') &&
+          isShortWordOrIdentifier(trimmed)));
+    const cacheKey = `${provider.configFingerprint}|${context}|${includePhonetic ? 'p1' : 'p0'}|${ctxHash}|${from}|${to}|${trimmed}`;
 
     if (cfg.cacheTime > 0) {
       const cached = this.cache.get(cacheKey);
@@ -110,6 +116,7 @@ export class TranslationService {
           to,
           context,
           codeContext: opts.codeContext,
+          includePhonetic,
           signal: opts.signal,
           onChunk: cfg.stream ? opts.onChunk : undefined,
         }),

@@ -23,6 +23,7 @@ import {
   disposeNamingDecoration,
   namingFromSelectedText,
 } from './features/namingFromSelection.js';
+import { pronouncer } from './features/pronounce.js';
 import {
   disposeReplaceSelection,
   replaceTranslateSelectedText,
@@ -70,6 +71,31 @@ export function activate(context: vscode.ExtensionContext): void {
   };
 
   // Core translation commands
+  register('aiTranslate.pronounceText', async (textArg?: string) => {
+    let text = typeof textArg === 'string' ? textArg.trim() : '';
+    if (!text) {
+      const editor = vscode.window.activeTextEditor;
+      if (editor) {
+        if (!editor.selection.isEmpty) {
+          text = editor.document.getText(editor.selection).trim();
+        } else {
+          const wordRange = editor.document.getWordRangeAtPosition(
+            editor.selection.active,
+          );
+          if (wordRange) {
+            text = editor.document.getText(wordRange).trim();
+          }
+        }
+      }
+    }
+    if (!text) {
+      vscode.window.showInformationMessage(
+        'AI Translate: Place cursor on a word or select text to pronounce.',
+      );
+      return;
+    }
+    await pronouncer.speak(text);
+  });
   register('aiTranslate.translateSelectionStream', () =>
     selectionStreamPanel.showForActiveSelection(translator),
   );
@@ -180,4 +206,5 @@ export function deactivate(): void {
   disposeReplaceSelection();
   disposeNamingDecoration();
   selectionStreamPanel.dispose();
+  pronouncer.dispose();
 }

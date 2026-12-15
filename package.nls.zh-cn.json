@@ -22,6 +22,7 @@
   "cmd.clearOutputPanel": "清除输出日志面板",
   "cmd.mdPreviewTranslate": "Markdown 沉浸式预览翻译",
   "cmd.translateExtensionDetails": "AI 翻译：沉浸式翻译插件详情",
+  "cmd.pronounceText": "朗读当前单词或选中文本",
   "cmd.translateGitCommit": "流式翻译当前行的 Git Commit 信息",
   "cmd.clearCache": "清除翻译缓存",
   "config.defaultEngine": "当前使用的 AI 翻译引擎。内置：`openai`、`anthropic`、`gemini`、`deepseek`，或填写 `aiTranslate.customEngines` 中任意已启用引擎的 `name`（如 `magpie`、`glm`）。",
@@ -63,5 +64,8 @@
   "config.optimize.enableLanguageDetect": "可选：当纯文本（注释/Markdown/Commit）已与目标语言相同时跳过翻译；代码符号、长命名拆解与诊断解读始终保留，不会跳过。",
   "config.optimize.languageDetectSize": "用于语言检测的前缀字符数。",
   "config.optimize.translateBatchSize": "批量合并翻译时的最大总字符数（设为 1 禁用批处理）。",
+  "config.pronunciation.showPhonetic": "在翻译单词与复合标识符时附带国际音标（IPA）。",
+  "config.pronunciation.accent": "朗读发音口音偏好（美式 en-US / 英式 en-GB）。",
+  "config.pronunciation.rate": "朗读语速倍率（0.5 ~ 2.0）。",
   "config.namingConventions": "“选中文本转标识符命名”使用的分语言命名风格偏好。"
 }

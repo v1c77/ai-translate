@@ -22,6 +22,7 @@
   "cmd.clearOutputPanel": "Clear Output Log Panel",
   "cmd.mdPreviewTranslate": "Markdown Immersive Translate Preview",
   "cmd.translateExtensionDetails": "AI Translate: Immersive Translate Extension README",
+  "cmd.pronounceText": "Pronounce Word or Selected Text",
   "cmd.translateGitCommit": "Translate Git Commit for Current Line (Live Stream)",
   "cmd.clearCache": "Clear Translation Cache",
   "config.defaultEngine": "Active AI translation engine. Built-in: `openai`, `anthropic`, `gemini`, `deepseek`, or any enabled `name` from `aiTranslate.customEngines` (e.g. `magpie`, `glm`).",
@@ -63,5 +64,8 @@
   "config.optimize.enableLanguageDetect": "Optional: skip translating plain prose (comments/Markdown/commits) if already in target language. Code symbols and jargon explanations are never skipped.",
   "config.optimize.languageDetectSize": "Number of leading characters used for language detection.",
   "config.optimize.translateBatchSize": "Maximum total characters per batched translation request (1 disables batching).",
+  "config.pronunciation.showPhonetic": "Include IPA phonetic pronunciation for words and compound identifiers.",
+  "config.pronunciation.accent": "Preferred English pronunciation accent (en-US or en-GB).",
+  "config.pronunciation.rate": "Speech pronunciation speed multiplier (0.5 to 2.0).",
   "config.namingConventions": "Preferred identifier naming styles per language ID and semantic kind."
 }

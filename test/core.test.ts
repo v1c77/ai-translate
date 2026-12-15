@@ -12,6 +12,11 @@ import {
   generateNamingCandidates,
   isAsciiIdentifierOrPhrase,
 } from '../src/core/naming.ts';
+import {
+  extractSpeakableSymbol,
+  isShortWordOrIdentifier,
+  normalizeTextForSpeech,
+} from '../src/core/pronunciation.ts';
 import { RequestScheduler } from '../src/core/scheduler.ts';
 
 describe('Comment Parser', () => {
@@ -224,5 +229,32 @@ describe('LSP Hover Metadata Extractor', () => {
     ];
     const p3 = extractHoverParts(realDoc);
     assert.equal(p3.hasRealProse, true);
+  });
+});
+
+describe('Pronunciation Helpers', () => {
+  it('splits compound identifiers into natural speakable words', () => {
+    assert.equal(
+      normalizeTextForSpeech('BM_DoubleBufferQueueBatchWriteRead'),
+      'BM Double Buffer Queue Batch Write Read',
+    );
+    assert.equal(
+      normalizeTextForSpeech('std::memory_order_release'),
+      'std memory order release',
+    );
+    assert.equal(
+      extractSpeakableSymbol('### variable `ValidateRange`\nType: `int`'),
+      'Validate Range',
+    );
+    assert.equal(
+      extractSpeakableSymbol('func (r *hostRoutingRefresher) run(ctx context.Context)'),
+      'run',
+    );
+    assert.equal(isShortWordOrIdentifier('ephemeral'), true);
+    assert.equal(isShortWordOrIdentifier('ValidateRange'), true);
+    assert.equal(
+      isShortWordOrIdentifier('This is a long full sentence with many words in it.'),
+      false,
+    );
   });
 });

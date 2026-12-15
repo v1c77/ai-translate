@@ -2,9 +2,11 @@ import * as vscode from 'vscode';
 import { extractCodeContext } from '../core/codeContext.js';
 import { getConfig } from '../core/config.js';
 import { escapeHtml } from '../core/markdownBlocks.js';
+import { normalizeTextForSpeech } from '../core/pronunciation.js';
 import type { TranslationService } from '../core/translator.js';
 import { listAvailableEngines } from '../providers/factory.js';
 import { SUPPORTED_LANGUAGES, type CodeContext } from '../providers/types.js';
+import { pronouncer } from './pronounce.js';
 
 interface SelectionSnapshot {
   uri?: vscode.Uri;
@@ -17,6 +19,7 @@ interface SelectionSnapshot {
 
 class SelectionStreamPanelManager implements vscode.Disposable {
   private panel?: vscode.WebviewPanel;
+  private speakerReg?: vscode.Disposable;
   private abort?: AbortController;
   private snapshot?: SelectionSnapshot;
   private latestTranslation = '';
@@ -113,10 +116,19 @@ class SelectionStreamPanelManager implements vscode.Disposable {
 
     panel.onDidDispose(() => {
       this.abort?.abort();
+      this.speakerReg?.dispose();
+      this.speakerReg = undefined;
       this.panel = undefined;
     });
 
     this.panel = panel;
+    this.speakerReg = pronouncer.registerWebviewSpeaker((text, lang, rate) => {
+      if (!this.panel) {
+        return false;
+      }
+      void this.panel.webview.postMessage({ type: 'speak', text, lang, rate });
+      return true;
+    });
   }
 
   private async replaceInEditor(): Promise<void> {
@@ -164,6 +176,8 @@ class SelectionStreamPanelManager implements vscode.Disposable {
 
     const canReplace = Boolean(this.snapshot.uri && this.snapshot.range);
     const labelText = this.snapshot.label || 'Original';
+    const speakableSource = normalizeTextForSpeech(this.snapshot.text);
+    const pronCfg = getConfig().pronunciation;
     this.panel.webview.html = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -256,6 +270,7 @@ class SelectionStreamPanelManager implements vscode.Disposable {
   <div class="toolbar">
     <select id="engine">${engineOptions}</select>
     <select id="lang">${langOptions}</select>
+    <button id="btnSpeak" class="secondary" title="Pronounce source">🔊 Pronounce</button>
     ${canReplace ? '<button id="btnReplace" class="primary">Replace in Editor</button>' : ''}
     <button id="btnCopy" class="secondary">Copy</button>
     <button id="btnRetry" class="secondary">Retry</button>
@@ -286,6 +301,20 @@ class SelectionStreamPanelManager implements vscode.Disposable {
         vscode.postMessage({ type: 'replace' });
       });
     }
+    const speakText = ${JSON.stringify(speakableSource)};
+    const defaultAccent = ${JSON.stringify(pronCfg.accent)};
+    const defaultRate = ${Number(pronCfg.rate)};
+    function speakNow(txt, lang, rate) {
+      if (!txt || !('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(txt);
+      u.lang = lang || defaultAccent;
+      u.rate = rate || defaultRate;
+      window.speechSynthesis.speak(u);
+    }
+    document.getElementById('btnSpeak').addEventListener('click', () => {
+      speakNow(speakText, defaultAccent, defaultRate);
+    });
     document.getElementById('btnCopy').addEventListener('click', () => {
       vscode.postMessage({ type: 'copy' });
     });
@@ -309,6 +338,8 @@ class SelectionStreamPanelManager implements vscode.Disposable {
         outText.textContent = msg.message;
         cursor.style.display = 'none';
         metrics.textContent = 'Failed';
+      } else if (msg.type === 'speak') {
+        speakNow(msg.text, msg.lang, msg.rate);
       }
     });
   </script>

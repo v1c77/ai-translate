@@ -100,6 +100,7 @@ export class CustomHttpProvider implements TranslationProvider {
       req.onChunk,
       req.context,
       req.codeContext,
+      req.includePhonetic,
     );
     if (typeof result === 'string') {
       return result.trim();
@@ -191,6 +192,7 @@ export class CustomHttpProvider implements TranslationProvider {
     onChunk?: (delta: string, accumulated: string) => void,
     context?: TranslateContext,
     codeContext?: CodeContext,
+    includePhonetic?: boolean,
   ): Promise<string | string[]> {
     const err = this.validateConfig();
     if (err) {
@@ -199,7 +201,11 @@ export class CustomHttpProvider implements TranslationProvider {
 
     const mappedFrom = mapLanguage(from, this.cfg.fromLanguages, true);
     const mappedTo = mapLanguage(to, this.cfg.toLanguages, false);
-    const systemPrompt = buildSystemPrompt(context ?? 'general', this.customPrompt);
+    const systemPrompt = buildSystemPrompt(
+      context ?? 'general',
+      this.customPrompt,
+      Boolean(includePhonetic),
+    );
     const prompt = Array.isArray(text)
       ? buildUserPrompt({ text: text.join('\n'), from: mappedFrom, to: mappedTo, context, codeContext })
       : buildUserPrompt({ text, from: mappedFrom, to: mappedTo, context, codeContext });

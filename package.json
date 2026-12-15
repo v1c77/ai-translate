@@ -70,6 +70,12 @@
     },
     "commands": [
       {
+        "command": "aiTranslate.pronounceText",
+        "key": "alt+p",
+        "mac": "alt+p",
+        "when": "editorTextFocus"
+      },
+      {
         "command": "aiTranslate.translateSelectionStream",
         "title": "%cmd.translateSelectionStream%",
         "category": "AI Translate"
@@ -176,6 +182,11 @@
         "category": "AI Translate"
       },
       {
+        "command": "aiTranslate.pronounceText",
+        "title": "%cmd.pronounceText%",
+        "category": "AI Translate"
+      },
+      {
         "command": "aiTranslate.translateGitCommit",
         "title": "%cmd.translateGitCommit%",
         "category": "AI Translate"
@@ -187,6 +198,12 @@
       }
     ],
     "keybindings": [
+      {
+        "command": "aiTranslate.pronounceText",
+        "key": "alt+p",
+        "mac": "alt+p",
+        "when": "editorTextFocus"
+      },
       {
         "command": "aiTranslate.translateSelectionStream",
         "key": "alt+t",
@@ -286,6 +303,10 @@
         }
       ],
       "aiTranslate.editorContext": [
+        {
+          "command": "aiTranslate.pronounceText",
+          "group": "1_selection@0a"
+        },
         {
           "command": "aiTranslate.translateSelectionStream",
           "when": "editorHasSelection",
@@ -772,6 +793,30 @@
           "minimum": 1,
           "description": "%config.optimize.translateBatchSize%",
           "order": 84
+        },
+        "aiTranslate.pronunciation.showPhonetic": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.pronunciation.showPhonetic%",
+          "order": 85
+        },
+        "aiTranslate.pronunciation.accent": {
+          "type": "string",
+          "enum": [
+            "en-US",
+            "en-GB"
+          ],
+          "default": "en-US",
+          "description": "%config.pronunciation.accent%",
+          "order": 86
+        },
+        "aiTranslate.pronunciation.rate": {
+          "type": "number",
+          "default": 1.0,
+          "minimum": 0.5,
+          "maximum": 2.0,
+          "description": "%config.pronunciation.rate%",
+          "order": 87
         },
         "aiTranslate.namingConventions": {
           "type": "object",

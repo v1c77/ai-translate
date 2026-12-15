@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import { getConfig } from '../core/config.js';
 import { escapeHtml } from '../core/markdownBlocks.js';
 import type { TranslationService } from '../core/translator.js';
+import { pronouncer } from './pronounce.js';
 
 export interface TerminalLogEntry {
   id: number;
@@ -17,6 +18,7 @@ export class TerminalTranslateViewProvider implements vscode.WebviewViewProvider
   public static readonly viewType = 'aiTranslate.terminalLogView';
 
   private view?: vscode.WebviewView;
+  private speakerReg?: vscode.Disposable;
   private entries: TerminalLogEntry[] = [];
   private sortAsc = false;
   private nextId = 1;
@@ -24,6 +26,19 @@ export class TerminalTranslateViewProvider implements vscode.WebviewViewProvider
   resolveWebviewView(webviewView: vscode.WebviewView): void {
     this.view = webviewView;
     webviewView.webview.options = { enableScripts: true };
+    this.speakerReg?.dispose();
+    this.speakerReg = pronouncer.registerWebviewSpeaker((text, lang, rate) => {
+      if (!this.view) {
+        return false;
+      }
+      void this.view.webview.postMessage({ type: 'speak', text, lang, rate });
+      return true;
+    });
+    webviewView.onDidDispose(() => {
+      this.speakerReg?.dispose();
+      this.speakerReg = undefined;
+      this.view = undefined;
+    });
     webviewView.webview.onDidReceiveMessage(async (msg: { type: string; id?: number }) => {
       if (msg.type === 'copy' && typeof msg.id === 'number') {
         const hit = this.entries.find((e) => e.id === msg.id);
@@ -217,6 +232,12 @@ export class TerminalTranslateViewProvider implements vscode.WebviewViewProvider
           const cur = card.querySelector('.cursor');
           if (cur) cur.remove();
         }
+      } else if (msg.type === 'speak' && msg.text && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(msg.text);
+        u.lang = msg.lang || 'en-US';
+        u.rate = msg.rate || 1.0;
+        window.speechSynthesis.speak(u);
       }
     });
   </script>
