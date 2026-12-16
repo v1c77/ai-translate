@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2 - 2026-12-16
+
+- Replaced Stream View (`Alt+T`) webview with a native VS Code virtual editor (`ai-translate://`) inheriting full native syntax highlighting, theme, font, folding, and Vim bindings with zero LSP squigglies.
+- Removed the redundant Original block and Replace in Editor button in Stream View; displays a single inline-annotated code buffer (`codeAnnotate` prompt) with automatic streaming code-fence stripping.
+- Prefixed Stream View tab titles with `[AI] ` (e.g. `[AI] file.cc`) for instant visual distinction alongside the source file.
+
 ## 0.1.1 - 2026-12-15
 
 - Unpack long compound/abbreviated identifiers and explain their technical role on metadata-only LSP hovers (e.g. `clangd`, `gopls`), automatically attaching symbol definition context via LSP.

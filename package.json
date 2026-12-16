@@ -2,7 +2,7 @@
   "name": "ai-translate",
   "displayName": "AI Translate",
   "description": "Context-aware AI code translation in your IDE — unpack dense names, symbols & commits to warm up fast.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "publisher": "v1c77",
   "license": "WTFPL",
   "repository": {
