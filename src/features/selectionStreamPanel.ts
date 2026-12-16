@@ -58,7 +58,7 @@ class NativeStreamViewProvider
       : undefined;
 
     await this.streamToNativeEditor({
-      virtualPath: `/${baseName}`,
+      virtualPath: `/[AI] ${baseName}`,
       languageId,
       text,
       context,
@@ -82,7 +82,7 @@ class NativeStreamViewProvider
         .replace(/^-+|-+$/g, '')
         .slice(0, 48) || 'translation';
     await this.streamToNativeEditor({
-      virtualPath: `/${safeName}.md`,
+      virtualPath: `/[AI] ${safeName}.md`,
       languageId: 'markdown',
       text: text.trim(),
       context,
