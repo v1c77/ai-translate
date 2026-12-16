@@ -18,6 +18,8 @@ import {
   normalizeTextForSpeech,
 } from '../src/core/pronunciation.ts';
 import {
+  findPrimarySymbolInSelection,
+  formatCommentSection,
   formatHeaderComment,
   isCodeLanguage,
   stripStreamingCodeFences,
@@ -265,17 +267,51 @@ describe('Pronunciation Helpers', () => {
 });
 
 describe('Stream View Formatter', () => {
-  it('strips streaming and final markdown fences cleanly', () => {
-    assert.equal(stripStreamingCodeFences('```c', false), '');
-    assert.equal(stripStreamingCodeFences('```cpp\n// 注释\nint x = 1;', false), '// 注释\nint x = 1;');
+  it('strips streaming and final markdown fences and moves trailing prose to header comments', () => {
+    assert.equal(stripStreamingCodeFences('```c', false, 'cpp'), '');
     assert.equal(
-      stripStreamingCodeFences('```cpp\n// 注释\nint x = 1;\n```', true),
+      stripStreamingCodeFences('```cpp\n// 注释\nint x = 1;', false, 'cpp'),
       '// 注释\nint x = 1;',
+    );
+    assert.equal(
+      stripStreamingCodeFences('```cpp\n// 注释\nint x = 1;\n```', true, 'cpp'),
+      '// 注释\nint x = 1;',
+    );
+    assert.equal(
+      stripStreamingCodeFences(
+        '```cpp\nint x = 1;\n```\n**函数作用简述**: 初始化 x',
+        true,
+        'cpp',
+      ),
+      '// **函数作用简述**: 初始化 x\n\nint x = 1;',
     );
     assert.equal(formatHeaderComment('cpp', 'Streaming...'), '// Streaming...');
     assert.equal(formatHeaderComment('python', 'Streaming...'), '# Streaming...');
     assert.equal(formatHeaderComment('markdown', 'Streaming...'), '> Streaming...');
+    assert.equal(
+      formatCommentSection('cpp', '【调用位置】', '- a.cc:10 — 初始化调用'),
+      '// 【调用位置】\n// - a.cc:10 — 初始化调用',
+    );
     assert.equal(isCodeLanguage('cpp'), true);
     assert.equal(isCodeLanguage('markdown'), false);
+  });
+
+  it('detects primary declared symbol names across C++, Go, Python, and TS selections', () => {
+    const cpp = 'std::map<int, size_t> adaptive_d_plan_topology_numa_weights(size_t pool_size) {';
+    const d1 = findPrimarySymbolInSelection(cpp);
+    assert.ok(d1);
+    assert.equal(d1.name, 'adaptive_d_plan_topology_numa_weights');
+    assert.equal(cpp.slice(d1.offset, d1.offset + d1.name.length), d1.name);
+
+    const goMethod = '// comment\nfunc (r *hostRoutingRefresher) run(ctx context.Context) {';
+    const d2 = findPrimarySymbolInSelection(goMethod);
+    assert.ok(d2);
+    assert.equal(d2.name, 'run');
+    assert.equal(goMethod.slice(d2.offset, d2.offset + d2.name.length), 'run');
+
+    const py = 'async def compute_weights(pool_size: int):';
+    const d3 = findPrimarySymbolInSelection(py);
+    assert.ok(d3);
+    assert.equal(d3.name, 'compute_weights');
   });
 });

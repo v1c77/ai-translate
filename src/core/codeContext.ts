@@ -94,3 +94,95 @@ export async function extractDefinitionSnippet(
     return undefined;
   }
 }
+
+export interface CallSiteSnippet {
+  relativePath: string;
+  line: number;
+  snippet: string;
+  isTest: boolean;
+}
+
+/**
+ * Queries LSP references for the symbol at `symbolPosition` and returns up to
+ * `maxSites` call-site snippets (excluding the declaration inside `excludeRange`),
+ * prioritizing non-test source files over test files.
+ */
+export async function findSymbolCallSites(
+  document: vscode.TextDocument,
+  symbolPosition: vscode.Position,
+  excludeRange: vscode.Range,
+  maxSites = 6,
+): Promise<CallSiteSnippet[]> {
+  try {
+    const refs = await vscode.commands.executeCommand<vscode.Location[]>(
+      'vscode.executeReferenceProvider',
+      document.uri,
+      symbolPosition,
+    );
+    if (!refs || refs.length === 0) {
+      return [];
+    }
+
+    const docUriStr = document.uri.toString();
+    const seen = new Set<string>();
+    const filtered: Array<{ loc: vscode.Location; relPath: string; isTest: boolean }> = [];
+
+    for (const loc of refs) {
+      // Skip the declaration / selection itself
+      if (
+        loc.uri.toString() === docUriStr &&
+        excludeRange.contains(loc.range.start)
+      ) {
+        continue;
+      }
+      const dedupKey = `${loc.uri.toString()}:${loc.range.start.line}`;
+      if (seen.has(dedupKey)) {
+        continue;
+      }
+      seen.add(dedupKey);
+
+      const relPath = vscode.workspace.asRelativePath(loc.uri, false) || path.basename(loc.uri.fsPath);
+      const lower = relPath.toLowerCase();
+      const isTest =
+        lower.includes('test') ||
+        lower.includes('spec') ||
+        lower.includes('mock');
+      filtered.push({ loc, relPath, isTest });
+    }
+
+    // Prioritize production call sites first, then tests
+    filtered.sort((a, b) => Number(a.isTest) - Number(b.isTest));
+    const picked = filtered.slice(0, maxSites);
+
+    const results: CallSiteSnippet[] = [];
+    for (const item of picked) {
+      try {
+        const targetDoc =
+          item.loc.uri.toString() === docUriStr
+            ? document
+            : await vscode.workspace.openTextDocument(item.loc.uri);
+        const lineIdx = item.loc.range.start.line;
+        const from = Math.max(0, lineIdx - 2);
+        const to = Math.min(targetDoc.lineCount - 1, lineIdx + 2);
+        const lines: string[] = [];
+        for (let l = from; l <= to; l++) {
+          const marker = l === lineIdx ? '>' : ' ';
+          lines.push(`${marker} ${l + 1}: ${targetDoc.lineAt(l).text}`);
+        }
+        results.push({
+          relativePath: item.relPath,
+          line: lineIdx + 1,
+          snippet: lines.join('\n'),
+          isTest: item.isTest,
+        });
+      } catch {
+        // Ignore unreadable reference files
+      }
+    }
+
+    return results;
+  } catch {
+    return [];
+  }
+}
+

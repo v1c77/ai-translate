@@ -5,6 +5,7 @@ export type TranslateContext =
   | 'general'
   | 'comment'
   | 'codeAnnotate'
+  | 'codeUsages'
   | 'identifier'
   | 'markdown'
   | 'hover'
@@ -149,11 +150,18 @@ export function buildSystemPrompt(
       return 'You are a precise software engineering translator. Translate the given code comment accurately. Keep code identifiers, inline backticks, URLs, and tags like @param/@returns intact. Return ONLY the translated text without extra explanation or quotes.';
     case 'codeAnnotate':
       return (
-        'You are a senior software engineer helping a teammate quickly understand code. ' +
-        'Given a selected code snippet and optional surrounding context, return the SAME code with concise, insightful inline reading comments in the target language:\n' +
-        '1. Preserve every line of the original code intact (do NOT omit, summarize away, or rewrite code logic).\n' +
-        '2. Translate existing comments into the target language and add brief inline/above-line comments (using the language\'s native comment syntax) explaining non-obvious logic, invariants, parameter meanings, edge cases, and intent.\n' +
-        '3. Return ONLY raw source code with comments. Do NOT wrap the output in Markdown code fences (no ```), and do NOT add any prose outside comments.'
+        'You are a senior software engineer helping a teammate quickly warm up on unfamiliar code. ' +
+        'Given a selected code snippet and optional surrounding context, return a SINGLE clean source code block in the exact same programming language:\n' +
+        '1. **Function / block overview at the very top (函数头)**: Start immediately with a concise 2–4 line native comment block summarizing the overall purpose, inputs/outputs, and core algorithm in the target language.\n' +
+        '2. **Full code with inline reading comments**: Immediately below the header comment, preserve EVERY line of the original code intact (do NOT omit or rewrite code logic). Translate existing comments into the target language and add brief inline/above-line comments explaining non-obvious logic, invariants, parameter meanings, and edge cases.\n' +
+        '3. **Strict format**: Output ONLY raw source code and native comments. Do NOT wrap in Markdown code fences (no ```), and do NOT write any text outside comments before or after the code.'
+      );
+    case 'codeUsages':
+      return (
+        'You are a senior software engineer summarizing where and how a function/symbol is used across a codebase. ' +
+        'Given the target symbol and its call-site snippets (with `path:line`), output ONE concise bullet line per call site in the target language:\n' +
+        '- `<path>:<line>` — <1 concise sentence explaining the concrete purpose/context of this call>\n' +
+        'Keep exact file paths, line numbers, and key identifiers intact. Output ONLY the bullet list with no intro or closing remarks.'
       );
     case 'identifier':
       return 'You are a software naming assistant. Translate the given concept into a concise English phrase (2 to 5 plain words separated by spaces) suitable for forming a programming identifier. Return ONLY the English words in lowercase with no punctuation or explanation.';
@@ -202,7 +210,10 @@ export function buildUserPrompt(req: TranslateRequest): string {
     return `${contextPrefix}Target symbol / signature to unpack and explain in ${req.to}:\n${req.text}`;
   }
   if (req.context === 'codeAnnotate') {
-    return `${contextPrefix}Annotate the following selected code with inline reading comments in ${req.to} (output raw code only, no markdown fences):\n${req.text}`;
+    return `${contextPrefix}Start with a concise header comment summarizing the overall purpose of this code, then output the full code with inline reading comments in ${req.to} (raw code & native comments only, NO markdown fences):\n${req.text}`;
+  }
+  if (req.context === 'codeUsages') {
+    return `${contextPrefix}Summarize each call site below in ${req.to} (one bullet per call site):\n${req.text}`;
   }
   if (req.context === 'hover' || req.context === 'terminal') {
     return `${contextPrefix}Target text to translate or explain clearly in ${req.to}:\n${req.text}`;
