@@ -14,7 +14,10 @@ import {
   type ReplaceHoverCommentArgs,
   type ReplaceHoverSelectionArgs,
 } from './features/hoverProvider.js';
-import { selectionStreamPanel } from './features/selectionStreamPanel.js';
+import {
+  selectionStreamPanel,
+  STREAM_VIEW_SCHEME,
+} from './features/selectionStreamPanel.js';
 import {
   mdPreviewTranslate,
   translateExtensionDetails,
@@ -48,6 +51,10 @@ export function activate(context: vscode.ExtensionContext): void {
   context.subscriptions.push(
     logger,
     statusBar,
+    vscode.workspace.registerTextDocumentContentProvider(
+      STREAM_VIEW_SCHEME,
+      selectionStreamPanel,
+    ),
     vscode.languages.registerHoverProvider({ scheme: 'file' }, hoverProvider),
     vscode.languages.registerHoverProvider({ scheme: 'untitled' }, hoverProvider),
     vscode.window.registerWebviewViewProvider(

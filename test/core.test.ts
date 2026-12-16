@@ -17,6 +17,11 @@ import {
   isShortWordOrIdentifier,
   normalizeTextForSpeech,
 } from '../src/core/pronunciation.ts';
+import {
+  formatHeaderComment,
+  isCodeLanguage,
+  stripStreamingCodeFences,
+} from '../src/core/streamFormat.ts';
 import { RequestScheduler } from '../src/core/scheduler.ts';
 
 describe('Comment Parser', () => {
@@ -256,5 +261,21 @@ describe('Pronunciation Helpers', () => {
       isShortWordOrIdentifier('This is a long full sentence with many words in it.'),
       false,
     );
+  });
+});
+
+describe('Stream View Formatter', () => {
+  it('strips streaming and final markdown fences cleanly', () => {
+    assert.equal(stripStreamingCodeFences('```c', false), '');
+    assert.equal(stripStreamingCodeFences('```cpp\n// 注释\nint x = 1;', false), '// 注释\nint x = 1;');
+    assert.equal(
+      stripStreamingCodeFences('```cpp\n// 注释\nint x = 1;\n```', true),
+      '// 注释\nint x = 1;',
+    );
+    assert.equal(formatHeaderComment('cpp', 'Streaming...'), '// Streaming...');
+    assert.equal(formatHeaderComment('python', 'Streaming...'), '# Streaming...');
+    assert.equal(formatHeaderComment('markdown', 'Streaming...'), '> Streaming...');
+    assert.equal(isCodeLanguage('cpp'), true);
+    assert.equal(isCodeLanguage('markdown'), false);
   });
 });

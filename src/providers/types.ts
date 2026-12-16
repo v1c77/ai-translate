@@ -4,6 +4,7 @@ export type ProviderKind = BuiltInProviderKind | 'custom';
 export type TranslateContext =
   | 'general'
   | 'comment'
+  | 'codeAnnotate'
   | 'identifier'
   | 'markdown'
   | 'hover'
@@ -146,6 +147,14 @@ export function buildSystemPrompt(
   switch (context) {
     case 'comment':
       return 'You are a precise software engineering translator. Translate the given code comment accurately. Keep code identifiers, inline backticks, URLs, and tags like @param/@returns intact. Return ONLY the translated text without extra explanation or quotes.';
+    case 'codeAnnotate':
+      return (
+        'You are a senior software engineer helping a teammate quickly understand code. ' +
+        'Given a selected code snippet and optional surrounding context, return the SAME code with concise, insightful inline reading comments in the target language:\n' +
+        '1. Preserve every line of the original code intact (do NOT omit, summarize away, or rewrite code logic).\n' +
+        '2. Translate existing comments into the target language and add brief inline/above-line comments (using the language\'s native comment syntax) explaining non-obvious logic, invariants, parameter meanings, edge cases, and intent.\n' +
+        '3. Return ONLY raw source code with comments. Do NOT wrap the output in Markdown code fences (no ```), and do NOT add any prose outside comments.'
+      );
     case 'identifier':
       return 'You are a software naming assistant. Translate the given concept into a concise English phrase (2 to 5 plain words separated by spaces) suitable for forming a programming identifier. Return ONLY the English words in lowercase with no punctuation or explanation.';
     case 'markdown':
@@ -191,6 +200,9 @@ export function buildUserPrompt(req: TranslateRequest): string {
 
   if (req.context === 'symbol') {
     return `${contextPrefix}Target symbol / signature to unpack and explain in ${req.to}:\n${req.text}`;
+  }
+  if (req.context === 'codeAnnotate') {
+    return `${contextPrefix}Annotate the following selected code with inline reading comments in ${req.to} (output raw code only, no markdown fences):\n${req.text}`;
   }
   if (req.context === 'hover' || req.context === 'terminal') {
     return `${contextPrefix}Target text to translate or explain clearly in ${req.to}:\n${req.text}`;
